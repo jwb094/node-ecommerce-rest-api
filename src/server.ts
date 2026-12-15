@@ -1,11 +1,19 @@
 
 import "dotenv/config";
 import app from "./app.js";
+import { connectDatabase } from "./config/db.js";
 
 // Define the server port.
 const PORT = Number(process.env.PORT) || 3000;
 
-// Start the Express server.
-app.listen(PORT, () => {
-  console.log(`E-commerce API running on port ${PORT}`);
-});
+// Start the server.
+
+async function startServer(): Promise<void> {
+  // Connect to the database.
+  await connectDatabase();
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
+
+startServer();
