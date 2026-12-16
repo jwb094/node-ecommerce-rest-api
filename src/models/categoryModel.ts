@@ -1,22 +1,22 @@
 import { pool } from "../config/db.js";
 import type { PoolClient } from "pg";
-export async function fetchAllCategories() {
+import type { Category } from "../types/category.js";
+export async function fetchAllCategories():Promise<Category[]> {
   const result =
     await pool.query(`SELECT id, name, slug, description, created_at, updated_at
 FROM categories
 ORDER BY name ASC;`);
-console.log(result.rows);
   return result.rows;
 }
 
 export async function featchCatgeoryByID(categoryId:number, client?: PoolClient){
     const db = client ?? pool;
 
-    const result = await db.query(`
+    const result = await db.query<Category>(`
         SELECT * from category 
         WHERE id = $1;`, [categoryId]);
         
-    return result.rows[0];
+    return result.rows[0] ;
 }
 
 
