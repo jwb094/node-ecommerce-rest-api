@@ -1,7 +1,7 @@
 import { pool } from "../config/db.js";
 import type { PoolClient } from "pg";
 import type { Category } from "../types/category.js";
-export async function fetchAllCategories():Promise<Category[]> {
+export async function fetchAllCategories(): Promise<Category[]> {
   const result =
     await pool.query(`SELECT id, name, slug, description, created_at, updated_at
 FROM categories
@@ -9,32 +9,83 @@ ORDER BY name ASC;`);
   return result.rows;
 }
 
-export async function featchCategoryByID(categoryId:number, client?: PoolClient):Promise<Category>{
-    const db = client ?? pool;
+export async function featchCategoryByID(
+  categoryId: number,
+  client?: PoolClient,
+): Promise<Category> {
+  const db = client ?? pool;
 
-    const result = await db.query<Category>(`
+  const result = await db.query<Category>(
+    `
         SELECT * from categories 
-        WHERE id = $1;`, [categoryId]);
-        
-    return result.rows[0] ;
-}
+        WHERE id = $1;`,
+    [categoryId],
+  );
 
+  return result.rows[0];
+}
 
 export async function createCategory(
-    name:string,
-    description:string,
-    slug:string,
-){
+  name: string,
+  slug: string,
+  description?: string | null,
+) {
+  const client = await pool.connect();
+
+  try {
+    //1
+    await client.query("BEGIN");
+    //2
     const result = await pool.query(
-        `INSERT INTO categories (name, description, slug) 
-        VALUES ($1, $2, $3)`,
-        [
-            name,
-            description,
-            slug,
-        ]);
+      `INSERT INTO categories (name, description, slug) 
+        VALUES ($1, $2, $3)
+           RETURNING id;`,
+      [name, description, slug],
+    );
+
+    const newCategoryId = result.rows[0].id;
+
+    const newlyCreatedCategory = await featchCategoryByID(
+      newCategoryId,
+      client,
+    );
+
+    await client.query("COMMIT");
+
+    return newlyCreatedCategory;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
-export async function deleteCategory(categoryId:number){
+export async function deleteCategoryById(categoryId: number) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
 
+    // 2. Verify that the movie exists.
+    const existingCategory = await featchCategoryByID(categoryId, client);
+
+    if (!existingCategory) {
+     throw new Error("Category not found.");
+    }
+
+    await client.query(
+      `
+      DELETE FROM categories
+      WHERE id = $1
+    `,
+      [categoryId],
+    );
+
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }
