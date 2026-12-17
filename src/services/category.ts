@@ -1,17 +1,16 @@
 import {
   fetchAllCategories,
-  featchCategoryByID,
+  getCategoryById,
   createCategory,
   deleteCategoryById,
   updateCategoryById,
 } from "../models/categoryModel.js";
 import type { Category } from "../types/category.js";
 export async function getAllCategories(): Promise<Category[]> {
-  const result = await fetchAllCategories();
-  return result;
+  return fetchAllCategories();
 }
 
-export async function newCatgeory(
+export async function newCategory(
   name: string,
   slug: string,
   description?: string | null,
@@ -19,12 +18,14 @@ export async function newCatgeory(
   return createCategory(name, slug, description);
 }
 
-export async function fetchCategoryById(id: number): Promise<Category> {
-  const result = await featchCategoryByID(id);
+export async function fetchCategoryById(
+  id: number,
+): Promise<Category | undefined> {
+  const result = await getCategoryById(id);
   return result;
 }
 
-export async function deleteCategory(id: number): Promise<void> {
+export async function RemoveCategoryById(id: number): Promise<void> {
   await deleteCategoryById(id);
 }
 
