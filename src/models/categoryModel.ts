@@ -9,11 +9,11 @@ ORDER BY name ASC;`);
   return result.rows;
 }
 
-export async function featchCatgeoryByID(categoryId:number, client?: PoolClient){
+export async function featchCategoryByID(categoryId:number, client?: PoolClient):Promise<Category>{
     const db = client ?? pool;
 
     const result = await db.query<Category>(`
-        SELECT * from category 
+        SELECT * from categories 
         WHERE id = $1;`, [categoryId]);
         
     return result.rows[0] ;
