@@ -90,3 +90,30 @@ export async function deleteCategoryById(categoryId: number) {
     client.release();
   }
 }
+
+export async function updateCategoryById(
+  categoryId: number,
+  name: string,
+  slug: string,
+  description: string | null,
+): Promise<Category> {
+  const recentlyUpdateCatgeory = await pool.query<Category>(
+    `
+        UPDATE categories
+          SET
+    name = $1,
+    slug = $2,
+    description = $3,
+    updated_at = CURRENT_TIMESTAMP
+  WHERE id = $4
+  RETURNING id, name, slug, description, created_at, updated_at;`,
+    [name, slug, description, categoryId],
+  );
+
+  const updatedCategory = recentlyUpdateCatgeory.rows[0];
+  if (!updatedCategory) {
+    throw new AppError("Category not found.", 404);
+  }
+
+  return updatedCategory;
+}

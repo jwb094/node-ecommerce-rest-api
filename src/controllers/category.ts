@@ -5,6 +5,7 @@ import {
   fetchCategoryById,
   newCatgeory,
   deleteCategory,
+  editCategory,
 } from "../services/category.js";
 import type { Category } from "../types/category.js";
 export async function getCategories(
@@ -28,7 +29,7 @@ export async function createCategory(req: Request, res: Response) {
 
   const slug = req.body.slug.trim();
 
-  const description = req.body.description.trim() ?? null;
+  const description = req.body.description?.trim() ?? null;
 
   const newCategory = await newCatgeory(name, slug, description);
 
@@ -54,14 +55,18 @@ export async function getCategoryById(req: Request, res: Response) {
   });
 }
 
-export async function deleteCategoryController(req: Request, res: Response,  next: NextFunction,) {
+export async function deleteCategoryController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     // 1. Convert the route parameter to a numeric ID.
     const catId = Number(req.params.id);
 
     // 2. Validate the movie ID.
     if (!Number.isInteger(catId) || catId < 1) {
-      throw new AppError("Please provide a valid positive integer ID", 400); 
+      throw new AppError("Please provide a valid positive integer ID", 400);
     }
 
     await deleteCategory(catId);
@@ -75,4 +80,53 @@ export async function deleteCategoryController(req: Request, res: Response,  nex
   }
 }
 
-export async function updateCategory(_req: Request, res: Response) {}
+export async function updateCategory(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<Response | void> {
+  try {
+    const catId = Number(req.params.id);
+
+    // 2. Validate the movie ID.
+    if (!Number.isInteger(catId) || catId < 1) {
+      throw new AppError("Please provide a valid positive integer ID", 400);
+    }
+
+    if (typeof req.body.name !== "string") {
+      throw new AppError("name must be a string", 400);
+    }
+
+    if (typeof req.body.slug !== "string") {
+      throw new AppError("slug must be a string", 400);
+    }
+
+    if (
+      req.body.description !== undefined &&
+      req.body.description !== null &&
+      typeof req.body.description !== "string"
+    ) {
+      throw new AppError("description must be a string", 400);
+    }
+
+    const name = req.body.name.trim();
+
+    const slug = req.body.slug.trim();
+
+    const description = req.body.description?.trim() ?? null;
+
+    if (!name || !slug) {
+      throw new AppError("Name and slug cannot be empty", 400);
+    }
+
+    const newCategory = await editCategory(catId, name, slug, description);
+
+    return res.status(200).json({
+      success: true,
+      data: newCategory,
+      message: "Category has been successfully updated",
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
