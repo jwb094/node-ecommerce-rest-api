@@ -1,6 +1,7 @@
 import { pool } from "../config/db.js";
 import type { PoolClient } from "pg";
 import type { Category } from "../types/category.js";
+import { AppError } from "../utils/AppError.js";
 export async function fetchAllCategories(): Promise<Category[]> {
   const result =
     await pool.query(`SELECT id, name, slug, description, created_at, updated_at
@@ -70,7 +71,7 @@ export async function deleteCategoryById(categoryId: number) {
     const existingCategory = await featchCategoryByID(categoryId, client);
 
     if (!existingCategory) {
-     throw new Error("Category not found.");
+      throw new AppError("Category not found.", 404);
     }
 
     await client.query(

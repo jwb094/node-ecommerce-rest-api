@@ -13,19 +13,19 @@ export async function newCatgeory(
   name:string,
   slug:string,
   description?:string | null
-){
+):Promise<Category>{
   return createCategory(name,slug,description);
 }
 
 
-export async function fetchCategoryById(id:number) {
+export async function fetchCategoryById(id:number):Promise<Category> {
   const result = await featchCategoryByID(id);
   return result;
 
 }
 
 
-export async function deleteCategory(id:number){
- const result = await deleteCategoryById(id);
-  return result;
+export async function deleteCategory(id:number):Promise<void>{
+ await deleteCategoryById(id);
+  
 }

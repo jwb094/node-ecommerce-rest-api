@@ -1,6 +1,7 @@
 
 import express from "express";
 import categoryRoutes from "./routes/categoryRoutes.js"
+import { errorHandler } from "./middleware/errorHandler.js";
 // Create an Express application.
 const app = express();
 
@@ -16,5 +17,8 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/categories", categoryRoutes);
+
+// Centralised error handling — keep this last.
+app.use(errorHandler);
 
 export default app;
