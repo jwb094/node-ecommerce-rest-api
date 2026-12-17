@@ -33,7 +33,7 @@ export async function createCategory(req: Request, res: Response) {
 
   const newCategory = await newCatgeory(name, slug, description);
 
-  return res.status(200).json({
+  return res.status(201).json({
     success: true,
     message: "New Category has been created",
     data: newCategory,
