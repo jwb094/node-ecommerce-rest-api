@@ -46,7 +46,23 @@ export const errorHandler: ErrorRequestHandler = (
       message: "A category with this name or slug already exists.",
     });
   }
-  
+
+  // Handle PostgreSQL foreign-key constraint violations.
+// Handle PostgreSQL foreign-key constraint violations.
+if (
+  typeof err === "object" &&
+  err !== null &&
+  "code" in err &&
+  err.code === "23503"
+) {
+  return res.status(409).json({
+    success: false,
+    status: 409,
+    message:
+      "This record cannot be deleted because it is referenced by other records.",
+  });
+}
+
   // 3. Handle unexpected errors.
   if (process.env.NODE_ENV === "development") {
     return res.status(500).json({
