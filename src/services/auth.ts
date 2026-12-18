@@ -1,5 +1,5 @@
 import { createUser, findUserByEmail } from "../models/userModel.js";
-import { hashPassword } from "../utils/password.js";
+import { comparePassword, hashPassword } from "../utils/password.js";
 import type { User } from "../types/users.js";
 import { AppError } from "../utils/AppError.js";
 
@@ -25,4 +25,31 @@ export async function registerUser(
   );
 
   return newUser;
+}
+
+/**
+ * Authenticates a user by email and password.
+ *
+ * @param email - The email address used to find the user.
+ * @param password - The plain-text password to verify.
+ * @returns A promise that resolves to the authenticated public user profile.
+ */
+export async function loginUser(
+  email: string,
+  password: string,
+): Promise<User> {
+  const user = await findUserByEmail(email);
+
+  if (!user) {
+    throw new AppError("Invalid email or password.", 401);
+  }
+
+  const passwordMatches = await comparePassword(password, user.password_hash);
+
+  if (!passwordMatches) {
+    throw new AppError("Invalid email or password.", 401);
+  }
+
+  const { password_hash, ...publicUser } = user;
+  return publicUser;
 }
