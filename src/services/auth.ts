@@ -2,7 +2,7 @@ import { createUser, findUserByEmail } from "../models/userModel.js";
 import { comparePassword, hashPassword } from "../utils/password.js";
 import type { User } from "../types/users.js";
 import { AppError } from "../utils/AppError.js";
-
+import { generateToken } from "../utils/token.js";
 
 export async function registerUser(
   firstName: string,
@@ -32,12 +32,12 @@ export async function registerUser(
  *
  * @param email - The email address used to find the user.
  * @param password - The plain-text password to verify.
- * @returns A promise that resolves to the authenticated public user profile.
+ * @returns A promise that resolves to the authenticated public user and JWT.
  */
 export async function loginUser(
   email: string,
   password: string,
-): Promise<User> {
+): Promise<{ user: User; token: string }> {
   const user = await findUserByEmail(email);
 
   if (!user) {
@@ -50,6 +50,10 @@ export async function loginUser(
     throw new AppError("Invalid email or password.", 401);
   }
 
-  const { password_hash, ...publicUser } = user;
-  return publicUser;
+  const { 
+    password_hash, 
+    ...publicUser } = user;
+  const token =  generateToken(user);
+
+  return { user: publicUser, token };
 }
