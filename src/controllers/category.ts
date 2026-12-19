@@ -8,22 +8,6 @@ import {
   editCategory,
 } from "../services/category.js";
 import type { Category } from "../types/category.js";
-import { deleteCategoryById } from "../models/categoryModel.js";
-export async function getCategories(
-  _req: Request,
-  res: Response,
-  next: NextFunction,
-): Promise<Response | void> {
-  try {
-    const categories: Category[] = await getAllCategories();
-    return res.status(200).json({
-      success: true,
-      data: categories,
-    });
-  } catch (error) {
-    return next(error);
-  }
-}
 
 export async function createCategory(
   req: Request,
@@ -69,6 +53,22 @@ export async function createCategory(
   }
 }
 
+export async function getCategories(
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<Response | void> {
+  try {
+    const categories: Category[] = await getAllCategories();
+    return res.status(200).json({
+      success: true,
+      data: categories,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 export async function getCategoryById(
   req: Request,
   res: Response,
@@ -92,31 +92,6 @@ export async function getCategoryById(
       success: true,
       message: "Category retrieved successfully",
       data: category,
-    });
-  } catch (error) {
-    return next(error);
-  }
-}
-
-export async function deleteCategory(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-):Promise<Response | void> {
-  try {
-    // 1. Convert the route parameter to a numeric ID.
-    const catId = Number(req.params.id);
-
-    // 2. Validate the movie ID.
-    if (!Number.isInteger(catId) || catId < 1) {
-      throw new AppError("Please provide a valid positive integer ID", 400);
-    }
-
-    await RemoveCategoryById(catId);
-
-    return res.status(200).json({
-      success: true,
-      message: "Category has been deleted successfully",
     });
   } catch (error) {
     return next(error);
@@ -168,6 +143,31 @@ export async function updateCategory(
       success: true,
       data: newCategory,
       message: "Category has been successfully updated",
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function deleteCategory(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+):Promise<Response | void> {
+  try {
+    // 1. Convert the route parameter to a numeric ID.
+    const catId = Number(req.params.id);
+
+    // 2. Validate the movie ID.
+    if (!Number.isInteger(catId) || catId < 1) {
+      throw new AppError("Please provide a valid positive integer ID", 400);
+    }
+
+    await RemoveCategoryById(catId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Category has been deleted successfully",
     });
   } catch (error) {
     return next(error);
