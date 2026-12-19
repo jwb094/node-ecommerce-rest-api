@@ -1,6 +1,12 @@
 import type { NextFunction, Request, Response } from "express";
+import jwt from "jsonwebtoken";
 import { AppError } from "../utils/AppError.js";
-import { loginUser as loginUserService, registerUser } from "../services/auth.js";
+import {
+  loginUser as loginUserService,
+  logoutUser as logoutUserService,
+  registerUser,
+} from "../services/auth.js";
+import { JWT_SECRET } from "../config/auth.js";
 
 export async function registerNewUser(
   req: Request,
@@ -113,4 +119,48 @@ export async function getCurrentUser(
     success: true,
     data: req.user,
   });
+}
+
+/** Handles user logout by revoking the bearer token. */
+export async function logoutUser(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<Response | void> {
+  try {
+    // Extract the JWT from the Authorization header.
+    const authorization = req.headers.authorization;
+    const token = authorization?.startsWith("Bearer ")
+      ? authorization.slice("Bearer ".length)
+      : "";
+
+    if (!token) {
+      throw new AppError("Authorization token is required", 401);
+    }
+
+    // Verify the signature and safely read the expiry claim.
+    const verified = jwt.verify(token, JWT_SECRET);
+    if (
+      typeof verified !== "object" ||
+      typeof verified.exp !== "number" ||
+      !Number.isFinite(verified.exp)
+    ) {
+      throw new AppError("Invalid token expiry", 401);
+    }
+
+    // JWT expiry is in seconds; JavaScript Date timestamps are milliseconds.
+    const expiresAt = new Date(verified.exp * 1000);
+    if (Number.isNaN(expiresAt.getTime())) {
+      throw new AppError("Invalid token expiry", 401);
+    }
+
+    await logoutUserService(token, expiresAt);
+
+    return res.status(200).json({
+      success: true,
+      message: "Logout successful",
+    });
+  } catch (error) {
+    return next(error);
+  }
 }

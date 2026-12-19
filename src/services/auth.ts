@@ -3,7 +3,7 @@ import { comparePassword, hashPassword } from "../utils/password.js";
 import type { User } from "../types/users.js";
 import { AppError } from "../utils/AppError.js";
 import { generateToken } from "../utils/token.js";
-
+import { revokeToken } from "../models/tokenModel.js";
 export async function registerUser(
   firstName: string,
   lastName: string,
@@ -56,4 +56,18 @@ export async function loginUser(
   const token =  generateToken(user);
 
   return { user: publicUser, token };
+}
+
+
+/**
+ * Logs out a user by revoking their JWT.
+ *
+ * @param token - The JWT to revoke.
+ * @param expiresAt - The JWT expiration date.
+ */
+export async function logoutUser(
+  token: string,
+  expiresAt: Date,
+): Promise<void> {
+  await revokeToken(token, expiresAt);
 }
