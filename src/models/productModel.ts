@@ -82,7 +82,7 @@ export async function updateProductById(
           price = $5,
           stock_quantity = $6,
           updated_at = CURRENT_TIMESTAMP
-      WHERE id = $7
+      WHERE id = $7 AND deleted_at IS NULL
       RETURNING id,name,category_id, description,sku, price, stock_quantity, is_active, created_at, updated_at,deleted_at;
     `,
     [name, category_id, description, sku, price, stock_quantity, productId],
