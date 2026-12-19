@@ -43,7 +43,7 @@ export async function getProductById(
   return product;
 }
 
-export async function createProduct(
+export async function newProduct(
   category_id: string,
   name: string,
   sku: string,
@@ -96,7 +96,7 @@ export async function updateProductById(
   return updatedProduct;
 }
 
-export async function softDeleteProduct(productId: string): Promise<Product> {
+export async function softDeleteProductById(productId: string): Promise<Product> {
   const result = await pool.query<Product>(
     `
       UPDATE products 
@@ -133,7 +133,7 @@ export async function deleteProductById(productId: string): Promise<void> {
     );
 
     if (result.rowCount === 0) {
-      throw new AppError("Product not found in recycle bin.", 404);
+      throw new AppError("Product not be deleted.", 404);
     }
 
     await client.query("COMMIT");
@@ -150,7 +150,7 @@ export async function deleteProductById(productId: string): Promise<void> {
  *
  * @returns A promise that resolves to the deleted products.
  */
-export async function getDeletedProducts(): Promise<Product[]> {
+export async function getSoftDeletedProducts(): Promise<Product[]> {
   const result = await pool.query<Product>(`
     SELECT id, name, category_id, description, sku,
         price, stock_quantity, is_active,
