@@ -57,21 +57,33 @@ export function updateProductValidator(
     });
   }
 
+  if (typeof price !== "string") {
+    return res.status(400).json({
+      success: false,
+      message: "Price must be a positive number with up to two decimal places",
+    });
+  }
+
+  const normalizedPrice = price.trim();
+  const numericPrice = Number(normalizedPrice);
+
   if (
-    typeof price !== "string" ||
-    !/^\d+(\.\d{1,2})?$/.test(price.trim()) ||
-    Number(price) <= 0
+    !/^\d+(\.\d{1,2})?$/.test(normalizedPrice) ||
+    !Number.isFinite(numericPrice) ||
+    numericPrice <= 0 ||
+    numericPrice >= 100000000
   ) {
     return res.status(400).json({
       success: false,
-      message: "price must be a number with up to two decimal places",
+      message: "Price must be a positive number with up to two decimal places",
     });
   }
 
   if (
     typeof stock_quantity !== "number" ||
     !Number.isSafeInteger(stock_quantity) ||
-    stock_quantity < 0
+    stock_quantity < 0 ||
+    stock_quantity > 2147483647
   ) {
     return res.status(400).json({
       success: false,

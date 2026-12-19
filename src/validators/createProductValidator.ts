@@ -39,40 +39,51 @@ export function createProductValidator(
     });
   }
 
-
   if (
-    description !== null &&
-    description !== undefined &&
-    (typeof description !== "string" || description.trim() === "")
-  ) {
-    return res.status(400).json({
-      success: false,
-      message: "Description must be a non-empty string",
-    });
-  }
+  description !== null &&
+  description !== undefined &&
+  (typeof description !== "string" || description.trim() === "")
+) {
+  return res.status(400).json({
+    success: false,
+    message: "Description must be a non-empty string or null",
+  });
+}
 
-  if ( typeof sku !== "string" || sku.trim() === "") {
+  if (typeof sku !== "string" || sku.trim() === "") {
     return res.status(400).json({
       success: false,
       message: "SKU must be a non-empty string",
     });
   }
 
-  if (
-    typeof price !== "string" ||
-    !/^\d+(\.\d{1,2})?$/.test(price.trim()) ||
-    Number(price) <= 0
-  ) {
+  if (typeof price !== "string") {
     return res.status(400).json({
       success: false,
-      message: "price must be a number with up to two decimal places",
+      message: "Price must be a positive number with up to two decimal places",
     });
   }
 
-    if (
-    (typeof stock_quantity !== "number" ||
-      !Number.isSafeInteger(stock_quantity) ||
-      stock_quantity < 0)
+  const normalizedPrice = price.trim();
+  const numericPrice = Number(normalizedPrice);
+
+  if (
+    !/^\d+(\.\d{1,2})?$/.test(normalizedPrice) ||
+    !Number.isFinite(numericPrice) ||
+    numericPrice <= 0 ||
+    numericPrice >= 100000000
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Price must be a positive number with up to two decimal places",
+    });
+  }
+
+  if (
+    typeof stock_quantity !== "number" ||
+    !Number.isSafeInteger(stock_quantity) ||
+    stock_quantity < 0 ||
+    stock_quantity > 2147483647
   ) {
     return res.status(400).json({
       success: false,
