@@ -99,3 +99,18 @@ export async function loginUser(
     return next(error);
   }
 }
+
+export async function getCurrentUser(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<Response | void> {
+  if (!req.user) {
+    return next(new AppError("Authentication is required", 401));
+  }
+
+  return res.status(200).json({
+    success: true,
+    data: req.user,
+  });
+}
