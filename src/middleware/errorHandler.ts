@@ -33,7 +33,7 @@ export const errorHandler: ErrorRequestHandler = (
     });
   }
 
-    // Handle PostgreSQL unique constraint violations.
+  // Handle PostgreSQL unique constraint violations.
   if (
     typeof err === "object" &&
     err !== null &&
@@ -43,25 +43,23 @@ export const errorHandler: ErrorRequestHandler = (
     return res.status(409).json({
       success: false,
       status: 409,
-      message: "A category with this name or slug already exists.",
+      message: "A record with these details already exists.",
     });
   }
 
   // Handle PostgreSQL foreign-key constraint violations.
-// Handle PostgreSQL foreign-key constraint violations.
-if (
-  typeof err === "object" &&
-  err !== null &&
-  "code" in err &&
-  err.code === "23503"
-) {
-  return res.status(409).json({
-    success: false,
-    status: 409,
-    message:
-      "This record cannot be deleted because it is referenced by other records.",
-  });
-}
+  if (
+    typeof err === "object" &&
+    err !== null &&
+    "code" in err &&
+    err.code === "23503"
+  ) {
+    return res.status(409).json({
+      success: false,
+      status: 409,
+      message: "This operation conflicts with existing related records.",
+    });
+  }
 
   // 3. Handle unexpected errors.
   if (process.env.NODE_ENV === "development") {
@@ -71,7 +69,6 @@ if (
       message: err instanceof Error ? err.message : "Unknown error",
     });
   }
-
 
   // Production: return a generic error response.
   return res.status(500).json({
