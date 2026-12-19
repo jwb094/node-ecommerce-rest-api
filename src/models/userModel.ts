@@ -66,3 +66,21 @@ export async function findUserByEmail(
 
   return result.rows[0];
 }
+
+/**
+ * Finds a user's public profile by ID.
+ *
+ * @param id - The user's ID.
+ * @returns A promise that resolves to the matching user, or undefined if not found.
+ */
+export async function findUserById(id: string): Promise<User | undefined> {
+  const result = await pool.query<User>(
+    `
+          SELECT id, first_name, last_name, email, role, created_at, updated_at
+          FROM users
+          WHERE id = $1;`,
+    [id],
+  );
+
+  return result.rows[0];
+}
