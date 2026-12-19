@@ -63,3 +63,7 @@ ON products(category_id);
 
 CREATE INDEX idx_products_name
 ON products(name);
+
+
+ALTER TABLE products
+ADD COLUMN deleted_at TIMESTAMPTZ DEFAULT NULL;
