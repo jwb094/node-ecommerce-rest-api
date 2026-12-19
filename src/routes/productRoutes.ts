@@ -16,36 +16,58 @@ import { authenticateToken } from "../middleware/authenticate.js";
 import { authorizeRole } from "../middleware/authorizeRole.js";
 
 const router = Router();
-
 router.get("/", getProducts);
-router.post("/", createProductValidator, createProduct);
-router.get("/recycle-bin", 
-    authenticateToken,
-     authorizeRole("admin"), 
-     getDeletedProducts);
+
+router.get(
+  "/recycle-bin",
+  authenticateToken,
+  authorizeRole("admin"),
+  getDeletedProducts,
+);
+
 router.get("/:id", validateProductId, getProductById);
-router.put("/:id", validateProductId, updateProductValidator, updateProduct);
+
+// Admin-only product management
+router.post(
+  "/",
+  authenticateToken,
+  authorizeRole("admin"),
+  createProductValidator,
+  createProduct,
+);
+
+router.put(
+  "/:id",
+  authenticateToken,
+  authorizeRole("admin"),
+  validateProductId,
+  updateProductValidator,
+  updateProduct,
+);
+
+// More specific DELETE route first
 router.delete(
   "/:id/permanent",
-  validateProductId,
   authenticateToken,
   authorizeRole("admin"),
+  validateProductId,
   deleteProduct,
 );
+
 router.delete(
   "/:id",
-  validateProductId,
   authenticateToken,
   authorizeRole("admin"),
+  validateProductId,
   softDeleteProduct,
 );
+
 router.patch(
   "/:id/restore",
-  validateProductId,
   authenticateToken,
   authorizeRole("admin"),
+  validateProductId,
   restoreProductFromSoftDelete,
 );
-
 
 export default router;

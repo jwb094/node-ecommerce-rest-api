@@ -41,7 +41,11 @@ export async function getProducts(
 ): Promise<Response | void> {
   try {
     const products = await listProducts();
-    return res.status(200).json({ success: true, count: products.length,data: products });
+    return res.status(200).json({
+      success: true,
+      count: products.length,
+      data: products,
+    });
   } catch (error) {
     return next(error);
   }
@@ -108,10 +112,12 @@ export async function softDeleteProduct(
   next: NextFunction,
 ): Promise<Response | void> {
   try {
-    await softDeleteProductService(req.params.id as string);
+    const product = await softDeleteProductService(req.params.id as string);
+
     return res.status(200).json({
       success: true,
       message: "Product has been moved to the recycle bin",
+      data: product,
     });
   } catch (error) {
     return next(error);

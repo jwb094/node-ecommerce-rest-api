@@ -12,7 +12,7 @@ import {
 import type { Product } from "../types/products.js";
 import { AppError } from "../utils/AppError.js";
 
-export async function validateCategoryExists(categoryId: string): Promise<void> {
+async function validateCategoryExists(categoryId: string): Promise<void> {
   const category = await getCategoryById(Number(categoryId));
   if (!category) {
     throw new AppError("Category not found", 404);
@@ -76,8 +76,10 @@ export async function updateProduct(
   stockQuantity: number,
   description: string | null,
 ): Promise<Product> {
-  const normalizedCategoryId = categoryId.trim();
-  await validateCategoryExists(normalizedCategoryId);
+ await getProductById(productId);
+
+const normalizedCategoryId = categoryId.trim();
+await validateCategoryExists(normalizedCategoryId);
 
   return updateProductById(
     productId,

@@ -118,30 +118,17 @@ export async function softDeleteProductById(productId: string): Promise<Product>
 }
 
 export async function deleteProductById(productId: string): Promise<void> {
-  const client = await pool.connect();
+  const result = await pool.query(
+    `
+      DELETE FROM products
+      WHERE id = $1
+      AND deleted_at IS NOT NULL;
+    `,
+    [productId],
+  );
 
-  try {
-    await client.query("BEGIN");
-
-    const result = await client.query(
-      `
-        DELETE FROM products
-        WHERE id = $1
-        AND deleted_at IS NOT NULL;
-      `,
-      [productId],
-    );
-
-    if (result.rowCount === 0) {
-      throw new AppError("Product not be deleted.", 404);
-    }
-
-    await client.query("COMMIT");
-  } catch (error) {
-    await client.query("ROLLBACK");
-    throw error;
-  } finally {
-    client.release();
+  if (result.rowCount === 0) {
+    throw new AppError("Product not found in recycle bin.", 404);
   }
 }
 
