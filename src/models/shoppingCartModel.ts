@@ -1,6 +1,7 @@
 import { pool } from "../config/db.js";
 import type { Cart } from "../types/cart.js";
 import type { CartItem } from "../types/cartItems.js";
+import { Product } from "../types/products.js";
 import { AppError } from "../utils/AppError.js";
 import { getProductById } from "./productModel.js";
 
@@ -96,7 +97,6 @@ export async function addProductToCart(
 
     const product = productResult.rows[0];
 
-
     if (!product) {
       throw new AppError("Product not found.", 404);
     }
@@ -155,7 +155,109 @@ export async function addProductToCart(
       cartItem: result.rows[0],
       stockLimited,
     };
+  } catch (error) {
+    try {
+      await client.query("ROLLBACK");
+    } catch (rollbackError) {
+      console.error("Transaction rollback failed:", rollbackError);
+    }
 
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export async function updateProductQuantityInCart(
+  userId: string,
+  cartId: string,
+  productId: string,
+  quantity: number,
+): Promise<{ cartItem: CartItem; stockLimited: boolean }> {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // Verify that the cart belongs to the authenticated user and is active.
+    const cartResult = await client.query(
+      `
+      SELECT id
+      FROM carts
+      WHERE id = $1
+        AND user_id = $2
+        AND status = 'active'
+      FOR UPDATE;
+        `,
+      [cartId, userId],
+    );
+
+    if (cartResult.rows.length === 0) {
+      throw new AppError("Active cart not found.", 404);
+    }
+
+
+    // Lock the product row while checking available stock.
+    const productResult = await client.query<Product>(
+      `
+    SELECT id, stock_quantity, is_active, deleted_at
+    FROM products
+    WHERE id = $1
+    FOR UPDATE;
+  `,
+      [productId],
+    );
+
+    const product = productResult.rows[0];
+
+     if (!product) {
+      throw new AppError("Product not found.", 404);
+    }
+
+    if (!product.is_active || product.deleted_at !== null) {
+      throw new AppError("Product is not available.", 409);
+    }
+
+    if (product.stock_quantity === 0) {
+      throw new AppError("Product is out of stock.", 409);
+    }
+
+    // Verify that the product already exists in the cart.
+    const existingProductInCart = await client.query<CartItem>(
+      `
+      SELECT id, cart_id, product_id, quantity
+      FROM cart_items
+      WHERE cart_id = $1 AND product_id = $2
+      FOR UPDATE;
+      `,
+      [cartId, productId],
+    );
+
+    if (existingProductInCart.rows.length === 0) {
+      throw new AppError("Product not found in cart.", 404);
+    }
+
+    const stockLimited = quantity > product.stock_quantity;
+    const finalQuantity = Math.min(quantity, product.stock_quantity);
+
+     const productUpdate = await client.query<CartItem>(
+      `
+      UPDATE cart_items
+      SET
+        quantity = $1,
+        updated_at = CURRENT_TIMESTAMP
+      WHERE cart_id = $2 AND product_id = $3
+      RETURNING *;
+      `,
+      [finalQuantity, cartId, productId],
+    );
+
+    await client.query("COMMIT");
+
+    return  {
+      cartItem: productUpdate.rows[0],
+      stockLimited,
+    };
   } catch (error) {
     try {
       await client.query("ROLLBACK");

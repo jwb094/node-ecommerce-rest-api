@@ -3,6 +3,7 @@ import {
   addItemToCart,
   createActiveCart,
   fetchActiveCartByUserId,
+  updateCartItemQuantity,
 } from "../services/shoppingCart.js";
 import { AppError } from "../utils/AppError.js";
 
@@ -68,6 +69,35 @@ export async function addToCart(
       message: result.stockLimited
         ? "Item added to cart. Quantity was limited by available stock."
         : "Item added to cart successfully.",
+      data: result.cartItem,
+      stockLimited: result.stockLimited,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+
+export async function updateProductQuantityInCart  (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<Response | void>{
+    try {
+    if (!req.user) {
+      throw new AppError("Authentication is required", 401);
+    }
+
+
+    const result = await updateCartItemQuantity(
+      req.user.id,
+      String(req.params.productId).trim(),
+      req.body.quantity,
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: result.message,
       data: result.cartItem,
       stockLimited: result.stockLimited,
     });

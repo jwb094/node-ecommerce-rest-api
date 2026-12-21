@@ -2,6 +2,7 @@ import {
   addProductToCart,
   createCart,
   getActiveCartByUserId,
+  updateProductQuantityInCart,
 } from "../models/shoppingCartModel.js";
 import type { Cart } from "../types/cart.js";
 import { CartItem } from "../types/cartItems.js";
@@ -23,7 +24,6 @@ export async function fetchActiveCartByUserId(userId: string): Promise<Cart> {
 
   return cart;
 }
-
 
 /**
  * Returns the user's active cart, creating one if needed.
@@ -73,7 +73,6 @@ export async function createActiveCart(
   }
 }
 
-
 export async function addItemToCart(
   userId: string,
   productId: string,
@@ -90,4 +89,31 @@ export async function addItemToCart(
   );
 
   return result;
+}
+
+export async function updateCartItemQuantity(
+  userId: string,
+  productId: string,
+  quantity: number,
+): Promise<{
+  cartItem: CartItem;
+  stockLimited: boolean;
+  message: string;
+}> {
+  const activeCart = await fetchActiveCartByUserId(userId);
+
+  const result = await updateProductQuantityInCart(
+    userId,
+    activeCart.id,
+    productId,
+    quantity,
+  );
+
+  return {
+    cartItem: result.cartItem,
+    stockLimited: result.stockLimited,
+    message: !result.stockLimited
+      ? "Cart item quantity updated successfully."
+      : "Quantity adjusted to available stock.",
+  };
 }
