@@ -196,7 +196,6 @@ export async function updateProductQuantityInCart(
       throw new AppError("Active cart not found.", 404);
     }
 
-
     // Lock the product row while checking available stock.
     const productResult = await client.query<Product>(
       `
@@ -210,7 +209,7 @@ export async function updateProductQuantityInCart(
 
     const product = productResult.rows[0];
 
-     if (!product) {
+    if (!product) {
       throw new AppError("Product not found.", 404);
     }
 
@@ -240,7 +239,7 @@ export async function updateProductQuantityInCart(
     const stockLimited = quantity > product.stock_quantity;
     const finalQuantity = Math.min(quantity, product.stock_quantity);
 
-     const productUpdate = await client.query<CartItem>(
+    const productUpdate = await client.query<CartItem>(
       `
       UPDATE cart_items
       SET
@@ -254,10 +253,65 @@ export async function updateProductQuantityInCart(
 
     await client.query("COMMIT");
 
-    return  {
+    return {
       cartItem: productUpdate.rows[0],
       stockLimited,
     };
+  } catch (error) {
+    try {
+      await client.query("ROLLBACK");
+    } catch (rollbackError) {
+      console.error("Transaction rollback failed:", rollbackError);
+    }
+
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export async function removeProductFromCart(
+  userId: string,
+  cartId: string,
+  productId: string,
+): Promise<CartItem> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    // Verify that the cart belongs to the authenticated user and is active.
+    const cartResult = await client.query(
+      `
+      SELECT id
+      FROM carts
+      WHERE id = $1
+        AND user_id = $2
+        AND status = 'active'
+      FOR UPDATE;
+        `,
+      [cartId, userId],
+    );
+
+    if (cartResult.rows.length === 0) {
+      throw new AppError("Active cart not found.", 404);
+    }
+
+    // Delete cart item record.
+    const deleteResult = await client.query<CartItem>(
+      `
+      DELETE FROM cart_items
+      WHERE cart_id = $1 AND product_id = $2
+      RETURNING *;
+      `,
+      [cartId, productId],
+    );
+
+    if (deleteResult.rows.length === 0) {
+      throw new AppError("Product not found in cart.", 404);
+    }
+
+    await client.query("COMMIT");
+    return deleteResult.rows[0];
   } catch (error) {
     try {
       await client.query("ROLLBACK");

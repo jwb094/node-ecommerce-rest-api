@@ -2,6 +2,7 @@ import {
   addProductToCart,
   createCart,
   getActiveCartByUserId,
+  removeProductFromCart,
   updateProductQuantityInCart,
 } from "../models/shoppingCartModel.js";
 import type { Cart } from "../types/cart.js";
@@ -115,5 +116,22 @@ export async function updateCartItemQuantity(
     message: !result.stockLimited
       ? "Cart item quantity updated successfully."
       : "Quantity adjusted to available stock.",
+  };
+}
+
+export async function eraseProductFromCart(
+  userId: string,
+  productId: string,
+): Promise<{ message: string }> {
+  const activeCart = await fetchActiveCartByUserId(userId);
+
+  await removeProductFromCart(
+    userId,
+    activeCart.id,
+    productId,
+  );
+
+  return {
+    message: "Cart item removed from cart successfully.",
   };
 }
