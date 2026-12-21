@@ -1,7 +1,19 @@
-import { getActiveCartByUserId } from "../models/shoppingCartModel.js";
+import {
+  addProductToCart,
+  createCart,
+  getActiveCartByUserId,
+} from "../models/shoppingCartModel.js";
 import type { Cart } from "../types/cart.js";
+import { CartItem } from "../types/cartItems.js";
 import { AppError } from "../utils/AppError.js";
 
+/**
+ * Retrieves a user's active cart.
+ *
+ * @param userId - ID of the cart owner.
+ * @returns The user's active cart.
+ * @throws {AppError} If the user has no active cart.
+ */
 export async function fetchActiveCartByUserId(userId: string): Promise<Cart> {
   const cart = await getActiveCartByUserId(userId);
 
@@ -10,4 +22,72 @@ export async function fetchActiveCartByUserId(userId: string): Promise<Cart> {
   }
 
   return cart;
+}
+
+
+/**
+ * Returns the user's active cart, creating one if needed.
+ *
+ * @param userId - ID of the cart owner.
+ * @returns The active cart and whether this call created it.
+ */
+export async function createActiveCart(
+  userId: string,
+): Promise<{ cart: Cart; created: boolean }> {
+  try {
+    const activeCart = await getActiveCartByUserId(userId);
+
+    // Reuse an existing active cart instead of creating a duplicate.
+    if (activeCart) {
+      return {
+        cart: activeCart,
+        created: false,
+      };
+    }
+
+    const newCart = await createCart(userId);
+
+    return {
+      cart: newCart,
+      created: true,
+    };
+  } catch (error) {
+    // Another request may have created the active cart after the initial lookup.
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "23505"
+    ) {
+      const existingCart = await getActiveCartByUserId(userId);
+
+      if (existingCart) {
+        return {
+          cart: existingCart,
+          created: false,
+        };
+      }
+    }
+
+    throw error;
+  }
+}
+
+
+export async function addItemToCart(
+  userId: string,
+  productId: string,
+  quantity: number,
+): Promise<{ cartItem: CartItem; stockLimited: boolean }> {
+  // Retrieve active cart
+  const activeCart = await fetchActiveCartByUserId(userId);
+  // Add product using the model
+  const result = await addProductToCart(
+    userId,
+    activeCart.id,
+    productId,
+    quantity,
+  );
+
+  return result;
 }

@@ -4,6 +4,12 @@ import type { CartItem } from "../types/cartItems.js";
 import { AppError } from "../utils/AppError.js";
 import { getProductById } from "./productModel.js";
 
+/**
+ * Finds the user's active cart, if one exists.
+ *
+ * @param userId - ID of the cart owner.
+ * @returns The active cart, or `undefined` if none exists.
+ */
 export async function getActiveCartByUserId(
   userId: string,
 ): Promise<Cart | undefined> {
@@ -20,6 +26,12 @@ export async function getActiveCartByUserId(
   return result.rows[0];
 }
 
+/**
+ * Creates an active cart for a user.
+ *
+ * @param userId - ID of the cart owner.
+ * @returns The newly created cart.
+ */
 export async function createCart(userId: string): Promise<Cart> {
   const result = await pool.query<Cart>(
     `
@@ -33,6 +45,16 @@ export async function createCart(userId: string): Promise<Cart> {
   return result.rows[0];
 }
 
+/**
+ * Adds a product to an active cart, limiting its quantity to available stock.
+ *
+ * @param userId - ID of the cart owner.
+ * @param cartId - ID of the active cart to update.
+ * @param productId - ID of the product to add.
+ * @param quantity - Number of units to add.
+ * @returns The updated cart item and whether the requested quantity was stock-limited.
+ * @throws {AppError} If the cart or product is unavailable, or existing quantity exceeds stock.
+ */
 export async function addProductToCart(
   userId: string,
   cartId: string,
