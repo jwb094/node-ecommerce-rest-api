@@ -138,12 +138,14 @@ export async function addProductToCart(
 
     const result = await client.query<CartItem>(
       `
-        INSERT INTO cart_items (cart_id, product_id, quantity)
-        VALUES ($1, $2, $3)
-        ON CONFLICT (cart_id, product_id)
-        DO UPDATE
-        SET quantity = EXCLUDED.quantity
-        RETURNING *;
+      INSERT INTO cart_items (cart_id, product_id, quantity)
+      VALUES ($1, $2, $3)
+      ON CONFLICT (cart_id, product_id)
+      DO UPDATE
+      SET
+        quantity = EXCLUDED.quantity,
+        updated_at = CURRENT_TIMESTAMP
+      RETURNING *;
         `,
       [cartId, productId, finalQuantity],
     );
