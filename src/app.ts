@@ -24,7 +24,7 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/products", productRoutes);
-app.use("/api/carts", cartsRoutes);
+app.use("/api/cart", cartsRoutes);
 // Centralised error handling — keep this last.
 app.use(errorHandler);
 
