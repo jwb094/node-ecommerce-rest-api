@@ -4,6 +4,7 @@ import {
   getActiveCartByUserId,
   removeProductFromCart,
   updateProductQuantityInCart,
+  clearCart,
 } from "../models/shoppingCartModel.js";
 import type { Cart } from "../types/cart.js";
 import { CartItem } from "../types/cartItems.js";
@@ -125,13 +126,21 @@ export async function eraseProductFromCart(
 ): Promise<{ message: string }> {
   const activeCart = await fetchActiveCartByUserId(userId);
 
-  await removeProductFromCart(
-    userId,
-    activeCart.id,
-    productId,
-  );
+  await removeProductFromCart(userId, activeCart.id, productId);
 
   return {
     message: "Cart item removed from cart successfully.",
+  };
+}
+
+export async function clearCustomerCart(
+  userId: string,
+): Promise<{ message: string }> {
+  const activeCart = await fetchActiveCartByUserId(userId);
+
+  await clearCart(userId, activeCart.id);
+
+  return {
+    message: "Cart cleared successfully.",
   };
 }

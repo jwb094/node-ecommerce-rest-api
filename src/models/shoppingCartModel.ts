@@ -168,6 +168,16 @@ export async function addProductToCart(
   }
 }
 
+/**
+ * Updates a product's quantity in an active cart.
+ *
+ * @param userId - ID of the cart owner.
+ * @param cartId - ID of the active cart to update.
+ * @param productId - ID of the product to update.
+ * @param quantity - Requested product quantity.
+ * @returns The updated cart item and whether the quantity was limited by stock.
+ * @throws {AppError} If the cart, product, or cart item is unavailable.
+ */
 export async function updateProductQuantityInCart(
   userId: string,
   cartId: string,
@@ -270,6 +280,15 @@ export async function updateProductQuantityInCart(
   }
 }
 
+/**
+ * Removes a product from an active cart.
+ *
+ * @param userId - ID of the cart owner.
+ * @param cartId - ID of the active cart.
+ * @param productId - ID of the product to remove.
+ * @returns The removed cart item.
+ * @throws {AppError} If the cart or cart item is not found.
+ */
 export async function removeProductFromCart(
   userId: string,
   cartId: string,
@@ -312,6 +331,63 @@ export async function removeProductFromCart(
 
     await client.query("COMMIT");
     return deleteResult.rows[0];
+  } catch (error) {
+    try {
+      await client.query("ROLLBACK");
+    } catch (rollbackError) {
+      console.error("Transaction rollback failed:", rollbackError);
+    }
+
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+/**
+ * Removes all products from an active cart.
+ *
+ * @param userId - ID of the cart owner.
+ * @param cartId - ID of the active cart to clear.
+ * @returns The cart items removed from the cart.
+ * @throws {AppError} If the cart is not active or does not belong to the user.
+ */
+export async function clearCart(
+  userId: string,
+  cartId: string,
+): Promise<CartItem[]> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    const activeCart = await client.query<Cart>(
+      `
+        SELECT *
+        FROM carts
+        WHERE user_id = $1
+          AND status = 'active'
+          AND id = $2
+        FOR UPDATE;
+      `,
+      [userId,cartId],
+    );
+
+    if (activeCart.rows[0].id !== cartId) {
+      throw new AppError("Active cart not found.", 404);
+    }
+
+    // Verify that the cart belongs to the authenticated user and is active.
+    const deleteCartResult = await client.query<CartItem>(
+      `
+      DELETE FROM cart_items
+      WHERE cart_id = $1
+      RETURNING *
+      `,
+      [cartId],
+    );
+
+    await client.query("COMMIT");
+    return deleteCartResult.rows;
   } catch (error) {
     try {
       await client.query("ROLLBACK");

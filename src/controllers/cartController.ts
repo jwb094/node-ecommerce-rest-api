@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import {
   addItemToCart,
+  clearCustomerCart,
   createActiveCart,
   eraseProductFromCart,
   fetchActiveCartByUserId,
@@ -121,6 +122,28 @@ export async function deleteProductFromCart(  req: Request,
       req.user.id,
       String(req.params.productId).trim()
     );
+
+    return res.status(200).json({
+      success: true,
+      message: result.message,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+
+export async function clearCustomerCartController(  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<Response | void> {
+    try {
+    if (!req.user) {
+      throw new AppError("Authentication is required", 401);
+    }
+
+
+    const result = await clearCustomerCart(req.user.id);
 
     return res.status(200).json({
       success: true,
