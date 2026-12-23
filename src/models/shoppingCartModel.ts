@@ -369,7 +369,7 @@ export async function clearCart(
           AND id = $2
         FOR UPDATE;
       `,
-      [userId,cartId],
+      [userId, cartId],
     );
 
     if (activeCart.rows[0].id !== cartId) {
@@ -399,4 +399,27 @@ export async function clearCart(
   } finally {
     client.release();
   }
+}
+
+/**
+ * Calculates the total value of all products in a cart.
+ *
+ * @param cartId - ID of the cart to calculate.
+ * @returns The cart total, including the sum of item prices and quantities.
+ */
+export async function calculateCartTotal(
+  cartId: string,
+): Promise<{ cart_total: string | number }> {
+  const result = await pool.query<{ cart_total: string | number }>(
+    `
+    SELECT
+    COALESCE(SUM(p.price * ci.quantity),0) AS cart_total
+    FROM cart_items ci
+    JOIN products p ON p.id = ci.product_id
+    WHERE ci.cart_id = $1;
+      `,
+    [cartId],
+  );
+
+  return result.rows[0];
 }

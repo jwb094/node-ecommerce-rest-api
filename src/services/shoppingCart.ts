@@ -5,6 +5,7 @@ import {
   removeProductFromCart,
   updateProductQuantityInCart,
   clearCart,
+  calculateCartTotal
 } from "../models/shoppingCartModel.js";
 import type { Cart } from "../types/cart.js";
 import { CartItem } from "../types/cartItems.js";
@@ -142,5 +143,18 @@ export async function clearCustomerCart(
 
   return {
     message: "Cart cleared successfully.",
+  };
+}
+
+
+export async function getCartTotal(
+  userId: string,
+): Promise<{ cart_total: string| number }> {
+  const activeCart = await fetchActiveCartByUserId(userId);
+
+  const cartTotalAmount = await calculateCartTotal(activeCart.id);
+
+  return {
+    cart_total: cartTotalAmount.cart_total,
   };
 }

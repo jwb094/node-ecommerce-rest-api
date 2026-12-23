@@ -6,6 +6,7 @@ import {
   eraseProductFromCart,
   fetchActiveCartByUserId,
   updateCartItemQuantity,
+  getCartTotal
 } from "../services/shoppingCart.js";
 import { AppError } from "../utils/AppError.js";
 
@@ -148,6 +149,27 @@ export async function clearCustomerCartController(  req: Request,
     return res.status(200).json({
       success: true,
       message: result.message,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+
+export async function getCustomerCartTotal(  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<Response | void> {
+    try {
+    if (!req.user) {
+      throw new AppError("Authentication is required", 401);
+    }
+
+    const result = await getCartTotal(req.user.id);
+
+    return res.status(200).json({
+      success: true,
+      message: result,
     });
   } catch (error) {
     return next(error);
