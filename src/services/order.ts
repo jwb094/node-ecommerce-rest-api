@@ -1,10 +1,11 @@
 import { pool } from "../config/db.js";
-import { createOrder, createOrderItem } from "../models/orderModel.js";
+import { createOrder, createOrderItem, getOrderById } from "../models/orderModel.js";
 import { convertCart, deductProductStock } from "../models/productModel.js";
 import {
   getActiveCartByUserId,
   getCartItemsForCheckout,
 } from "../models/shoppingCartModel.js";
+import { Order } from "../types/order.types.js";
 import { AppError } from "../utils/AppError.js";
 
 /**
@@ -104,4 +105,25 @@ export async function checkoutCart(userId: string, shippingAddress: string) {
   } finally {
     client.release();
   }
+}
+
+
+
+export async function getOrderByIdForUser(
+  orderId: string,
+  userId: string, 
+  userRole: "customer" | "admin"
+): Promise<Order>{
+
+   const order = await getOrderById(orderId);
+
+   if(!order){
+    throw new AppError("Order not found",404);
+   }
+
+   if (userRole !== "admin" && order.user_id !== userId) {
+    throw new AppError("Order not found",404);
+   }
+
+   return order;
 }
