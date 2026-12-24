@@ -7,6 +7,13 @@ import {
 } from "../services/order.js";
 import { AppError } from "../utils/AppError.js";
 
+/**
+ * Retrieves an order visible to the authenticated user.
+ *
+ * @param req - Request containing the order ID and authenticated user.
+ * @param res - Response used to return the order.
+ * @param next - Forwards errors to the error-handling middleware.
+ */
 export async function fetchOrder(
   req: Request,
   res: Response,
@@ -29,6 +36,13 @@ export async function fetchOrder(
   }
 }
 
+/**
+ * Retrieves the items for an order visible to the authenticated user.
+ *
+ * @param req - Request containing the order ID and authenticated user.
+ * @param res - Response used to return the order items.
+ * @param next - Forwards errors to the error-handling middleware.
+ */
 export async function fetchOrderItems(
   req: Request,
   res: Response,
@@ -53,6 +67,13 @@ export async function fetchOrderItems(
   }
 }
 
+/**
+ * Retrieves the authenticated user's order history.
+ *
+ * @param req - Request containing the authenticated user.
+ * @param res - Response used to return the order history.
+ * @param next - Forwards errors to the error-handling middleware.
+ */
 export async function fetchOrderHistory(
   req: Request,
   res: Response,
@@ -75,6 +96,13 @@ export async function fetchOrderHistory(
   }
 }
 
+/**
+ * Checks out the authenticated user's cart using the submitted shipping address.
+ *
+ * @param req - Request containing the shipping address and authenticated user.
+ * @param res - Response used to return the created order.
+ * @param next - Forwards errors to the error-handling middleware.
+ */
 export async function checkout(
   req: Request,
   res: Response,
