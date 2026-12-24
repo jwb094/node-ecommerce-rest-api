@@ -1,5 +1,5 @@
 export interface Order {
-  id: number;
+  id: string;
   user_id: string;
   total_amount: number;
   status:  | "pending" 
