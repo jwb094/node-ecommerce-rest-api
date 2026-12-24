@@ -210,10 +210,12 @@ export async function restoreProductById(productId: string): Promise<Product> {
   return result.rows[0];
 }
 
-
-export async function convertCart(cartId: string, client: PoolClient): Promise<Cart>{
-      const db = client;
-    const result = await db.query<Cart>(
+export async function convertCart(
+  cartId: string,
+  client: PoolClient,
+): Promise<Cart> {
+  const db = client;
+  const result = await db.query<Cart>(
     `
       UPDATE carts 
       SET status = 'converted',
@@ -228,9 +230,9 @@ export async function convertCart(cartId: string, client: PoolClient): Promise<C
   return result.rows[0];
 }
 
-export async function convertCartToActive(cartId: string, client: PoolClient){
-      const db = client ?? pool;
-    const result = await db.query<Product>(
+export async function convertCartToActive(cartId: string, client: PoolClient) {
+  const db = client ?? pool;
+  const result = await db.query<Product>(
     `
       UPDATE carts 
       SET status = 'active',
@@ -242,5 +244,23 @@ export async function convertCartToActive(cartId: string, client: PoolClient){
     [cartId],
   );
 
+  return result.rows[0];
+}
+
+export async function restoreProductStock(
+  productId: string,
+  quantity: number,
+  client: PoolClient,
+): Promise<Product | undefined> {
+  // Your implementation
+
+  const result = await client.query<Product>(
+  `
+      UPDATE products 
+      SET stock_quantity = stock_quantity + $1
+      WHERE id = $2 
+      RETURNING *;
+    `,
+    [quantity,productId]);
   return result.rows[0];
 }

@@ -56,6 +56,7 @@ export async function createOrderItem(
 export async function getOrderById(
   orderId: string,
   client?: PoolClient,
+  lock = false,
 ): Promise<Order | undefined> {
   const db = client ?? pool;
 
@@ -63,7 +64,9 @@ export async function getOrderById(
     `
       SELECT *
       FROM orders
-      WHERE id = $1;`,
+      WHERE id = $1
+      ${lock ? "FOR UPDATE" : ""};
+    `,
     [orderId],
   );
 

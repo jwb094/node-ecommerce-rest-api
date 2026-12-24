@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import {
+  cancelOrder,
   changeOrderStatus,
   checkoutCart,
   getOrderByIdForUser,
@@ -141,6 +142,34 @@ export async function updateOrder(
       success: true,
       data: order,
       message: "order status updated",
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+
+
+export async function cancelOrderHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+){
+  try {
+    if (!req.user) {
+      throw new AppError("Authentication is required", 401);
+    }
+
+    const orderId = String(req.params.id);
+    const userId = req.user.id;
+    const userRole = req.user.role;
+
+    const order = await cancelOrder(orderId, userId, userRole);
+
+    res.status(200).json({
+      success: true,
+      data: order,
+      message: "order has been cancelled",
     });
   } catch (error) {
     next(error);

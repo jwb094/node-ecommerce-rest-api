@@ -7,7 +7,11 @@ import {
   getOrdersByUserId,
   updateOrderStatus,
 } from "../models/orderModel.js";
-import { convertCart, deductProductStock } from "../models/productModel.js";
+import {
+  convertCart,
+  deductProductStock,
+  restoreProductStock,
+} from "../models/productModel.js";
 import {
   getActiveCartByUserId,
   getCartItemsForCheckout,
@@ -178,4 +182,70 @@ export async function changeOrderStatus(
   return orderUpdated;
 }
 
+export async function cancelOrder(
+  orderId: string,
+  userId: string,
+  userRole: "customer" | "admin",
+): Promise<Order> {
+  const client = await pool.connect();
 
+  try {
+    await client.query("BEGIN");
+
+    const order = await getOrderById(orderId, client, true);
+
+    //check that order exist and ownership if either admin or logged in user is the owner of the order
+    if (!order) {
+      throw new AppError("Order not found", 404);
+    }
+
+    if (userRole !== "admin" && order.user_id !== userId) {
+      throw new AppError("Order not found", 404);
+    }
+    if (!["pending", "processing"].includes(order.status)) {
+      throw new AppError(
+        `Cannot cancel an order with status: ${order.status}`,
+        409,
+      );
+    }
+
+    //get the order items and restore each product stock count
+    const items = await getOrderItemsByOrderId(order.id, client);
+
+    for (const item of items) {
+      if (item.product_id !== null) {
+        const restoredProduct = await restoreProductStock(
+          item.product_id,
+          item.quantity,
+          client,
+        );
+        if (!restoredProduct) {
+          throw new AppError("Unable to restore stock for an order item.", 409);
+        }
+      }
+    }
+
+    const cancelledOrder = await updateOrderStatus(
+      order.id,
+      "cancelled",
+      client,
+    );
+
+    if (!cancelledOrder) {
+      throw new AppError("Order cancellation failed", 409);
+    }
+
+    await client.query("COMMIT");
+    return cancelledOrder;
+  } catch (error) {
+    try {
+      await client.query("ROLLBACK");
+    } catch (rollbackError) {
+      console.error("Transaction rollback failed:", rollbackError);
+    }
+
+    throw error;
+  } finally {
+    client.release();
+  }
+}
