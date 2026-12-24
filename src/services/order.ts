@@ -1,5 +1,5 @@
 import { pool } from "../config/db.js";
-import { createOrder, createOrderItem, getOrderById } from "../models/orderModel.js";
+import { createOrder, createOrderItem, getOrderById, getOrdersByUserId } from "../models/orderModel.js";
 import { convertCart, deductProductStock } from "../models/productModel.js";
 import {
   getActiveCartByUserId,
@@ -124,6 +124,16 @@ export async function getOrderByIdForUser(
    if (userRole !== "admin" && order.user_id !== userId) {
     throw new AppError("Order not found",404);
    }
+
+   return order;
+}
+
+
+export async function getOrderHistory(
+  userId: string,
+): Promise<Order[]> {
+  // Your implementation
+    const order = await getOrdersByUserId(userId);
 
    return order;
 }
