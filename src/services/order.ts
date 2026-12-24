@@ -1,5 +1,12 @@
 import { pool } from "../config/db.js";
-import { createOrder, createOrderItem, getOrderById, getOrderItemsByOrderId, getOrdersByUserId } from "../models/orderModel.js";
+import {
+  createOrder,
+  createOrderItem,
+  getOrderById,
+  getOrderItemsByOrderId,
+  getOrdersByUserId,
+  updateOrderStatus,
+} from "../models/orderModel.js";
 import { convertCart, deductProductStock } from "../models/productModel.js";
 import {
   getActiveCartByUserId,
@@ -107,53 +114,68 @@ export async function checkoutCart(userId: string, shippingAddress: string) {
   }
 }
 
-
-
 export async function getOrderByIdForUser(
   orderId: string,
-  userId: string, 
-  userRole: "customer" | "admin"
-): Promise<Order>{
-
-   const order = await getOrderById(orderId);
-
-   if(!order){
-    throw new AppError("Order not found",404);
-   }
-
-   if (userRole !== "admin" && order.user_id !== userId) {
-    throw new AppError("Order not found",404);
-   }
-
-   return order;
-}
-
-
-export async function getOrderHistory(
   userId: string,
-): Promise<Order[]> {
-  // Your implementation
-    const order = await getOrdersByUserId(userId);
+  userRole: "customer" | "admin",
+): Promise<Order> {
+  const order = await getOrderById(orderId);
 
-   return order;
+  if (!order) {
+    throw new AppError("Order not found", 404);
+  }
+
+  if (userRole !== "admin" && order.user_id !== userId) {
+    throw new AppError("Order not found", 404);
+  }
+
+  return order;
 }
 
+export async function getOrderHistory(userId: string): Promise<Order[]> {
+  // Your implementation
+  const order = await getOrdersByUserId(userId);
+
+  return order;
+}
 
 export async function getOrderItemsForUser(
   orderId: string,
-  userId: string, 
-  userRole: "customer" | "admin"
-): Promise<OrderItem[]>{
+  userId: string,
+  userRole: "customer" | "admin",
+): Promise<OrderItem[]> {
+  const order = await getOrderByIdForUser(orderId, userId, userRole);
 
-   const order = await getOrderByIdForUser(
-    orderId, 
-    userId, 
-    userRole
-  );
+  const items = await getOrderItemsByOrderId(order.id);
 
-  
-   const items = await getOrderItemsByOrderId(order.id);
-
-
-   return items;
+  return items;
 }
+
+export async function changeOrderStatus(
+  orderId: string,
+  status: Order["status"],
+): Promise<Order> {
+  // Your implementation
+  const order = await getOrderById(orderId);
+
+  if (!order) {
+    throw new AppError("Order not found", 404);
+  }
+
+  if (order.status === "delivered" || order.status === "cancelled") {
+    throw new AppError(
+      `Cannot update an order with status: ${order.status}`,
+      409,
+    );
+  }
+
+  const orderUpdated = await updateOrderStatus(order.id, status);
+
+  if (!orderUpdated) {
+    throw new AppError("Order status update unsuccessful", 404);
+  }
+
+  return orderUpdated;
+}
+
+

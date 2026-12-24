@@ -1,11 +1,13 @@
 import type { NextFunction, Request, Response } from "express";
 import {
+  changeOrderStatus,
   checkoutCart,
   getOrderByIdForUser,
   getOrderHistory,
   getOrderItemsForUser,
 } from "../services/order.js";
 import { AppError } from "../utils/AppError.js";
+import { Order } from "../types/order.types.js";
 
 /**
  * Retrieves an order visible to the authenticated user.
@@ -120,6 +122,26 @@ export async function checkout(
       message: "Checkout successful",
     });
     // Your implementation
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function updateOrder(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  // Your implementation
+  try {
+    const orderId = String(req.params.id);
+   const orderStatus = req.body.status as Order["status"];
+    const order = await changeOrderStatus(orderId, orderStatus);
+    res.status(200).json({
+      success: true,
+      data: order,
+      message: "order status updated",
+    });
   } catch (error) {
     next(error);
   }

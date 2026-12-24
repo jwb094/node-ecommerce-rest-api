@@ -1,11 +1,14 @@
 import { Router } from "express";
 import { authenticateToken } from "../middleware/authenticate.js";
+import { updateOrderValidator } from "../validators/orderProcessValidator.js";
 import {
   checkout,
   fetchOrder,
   fetchOrderHistory,
   fetchOrderItems,
+  updateOrder
 } from "../controllers/orders.js";
+import { authorizeRole } from "../middleware/authorizeRole.js";
 
 const router = Router();
 
@@ -20,5 +23,14 @@ router.get("/:id/items", authenticateToken, fetchOrderItems);
 
 // Single order
 router.get("/:id", authenticateToken, fetchOrder);
+
+
+router.patch(
+  "/:id/status",
+  authenticateToken,
+  authorizeRole("admin"),
+  updateOrderValidator,
+  updateOrder,
+);
 
 export default router;
