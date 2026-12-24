@@ -1,0 +1,107 @@
+import { pool } from "../config/db.js";
+import { createOrder, createOrderItem } from "../models/orderModel.js";
+import { convertCart, deductProductStock } from "../models/productModel.js";
+import {
+  getActiveCartByUserId,
+  getCartItemsForCheckout,
+} from "../models/shoppingCartModel.js";
+import { AppError } from "../utils/AppError.js";
+
+/**
+ * Checks out a user's active cart, creates an order, and updates inventory.
+ *
+ * @param userId - ID of the user checking out.
+ * @param shippingAddress - Address to use for the order.
+ * @returns The newly created order.
+ * @throws {AppError} If the user has no active cart, the cart is empty, a product is unavailable,
+ * or there is insufficient stock.
+ */
+export async function checkoutCart(userId: string, shippingAddress: string) {
+  const client = await pool.connect();
+  try {
+    // Keep order creation, inventory updates, and cart conversion atomic.
+    await client.query("BEGIN");
+
+    const userCart = await getActiveCartByUserId(userId, client);
+
+    if (!userCart) {
+      throw new AppError("No active Cart", 404);
+    }
+
+    const cartItems = await getCartItemsForCheckout(userCart.id, client);
+
+    if (cartItems.length === 0) {
+      throw new AppError("Your cart is empty.", 400);
+    }
+    // check product availability via stock quantity,is_Active and deleted_At
+    for (const element of cartItems) {
+      if (!element.is_active || element.deleted_at !== null) {
+        throw new AppError("Product not available.", 404);
+      }
+
+      if (element.quantity > element.stock_quantity) {
+        throw new AppError(
+          `Insufficient stock for ${element.name}. Only ${element.stock_quantity} units are available.`,
+          409,
+        );
+      }
+    }
+
+    //Get subtotal of order
+    const orderTotal = cartItems.reduce((accumulator, element) => {
+      const priceInPence = BigInt(element.price.replace(".", ""));
+      const quantity = BigInt(element.quantity);
+
+      const subtotal = priceInPence * quantity;
+
+      return accumulator + subtotal;
+    }, 0n);
+
+    //format Order in pound and pence
+    const formattedOrderTotal =
+      (orderTotal / 100n).toString() +
+      "." +
+      (orderTotal % 100n).toString().padStart(2, "0");
+
+    const newOrder = await createOrder(
+      userId,
+      formattedOrderTotal,
+      shippingAddress,
+      client,
+    );
+
+    for (const element of cartItems) {
+      await createOrderItem(
+        newOrder.id,
+        element.product_id,
+        element.name,
+        element.price,
+        element.quantity,
+        client,
+      );
+      // Deduct the ordered quantity after the earlier stock check.
+      await deductProductStock(element.product_id, element.quantity, client);
+    }
+
+    const cartConverted = await convertCart(userCart.id, client);
+
+    if (!cartConverted) {
+      throw new AppError(
+        "Unable to complete checkout because the cart is no longer active.",
+        409,
+      );
+    }
+    await client.query("COMMIT");
+    return newOrder;
+  } catch (error) {
+    try {
+      await client.query("ROLLBACK");
+    } catch (rollbackError) {
+      console.error("Transaction rollback failed:", rollbackError);
+    }
+
+    throw error;
+  } finally {
+    client.release();
+  }
+}

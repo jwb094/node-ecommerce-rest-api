@@ -2,6 +2,7 @@ import type { PoolClient } from "pg";
 import { pool } from "../config/db.js";
 import type { Product } from "../types/products.js";
 import { AppError } from "../utils/AppError.js";
+import { Cart } from "../types/cart.js";
 
 export async function fetchAllProducts(): Promise<Product[]> {
   const result = await pool.query<Product>(`
@@ -96,7 +97,41 @@ export async function updateProductById(
   return updatedProduct;
 }
 
-export async function softDeleteProductById(productId: string): Promise<Product> {
+export async function deductProductStock(
+  productId: string,
+  quantity: number,
+  client?: PoolClient,
+): Promise<Product | undefined> {
+  const db = client ?? pool;
+
+  const result = await db.query<Product>(
+    `UPDATE products
+    SET stock_quantity = stock_quantity - $1
+    WHERE id = $2
+    AND stock_quantity >= $1
+    RETURNING *;`,
+    [quantity, productId],
+  );
+  const product = result.rows[0];
+
+  if (!product) {
+    const existingProduct = await db.query(
+      "SELECT id FROM products WHERE id = $1",
+      [productId],
+    );
+
+    if (!existingProduct.rows[0]) {
+      throw new AppError("Product not found.", 404);
+    }
+
+    throw new AppError("Insufficient stock.", 409);
+  }
+  return product;
+}
+
+export async function softDeleteProductById(
+  productId: string,
+): Promise<Product> {
   const result = await pool.query<Product>(
     `
       UPDATE products 
@@ -167,10 +202,45 @@ export async function restoreProductById(productId: string): Promise<Product> {
     `,
     [productId],
   );
-    const restoredProduct = result.rows[0];
+  const restoredProduct = result.rows[0];
   if (!restoredProduct) {
     throw new AppError("Product not restored.", 404);
   }
+
+  return result.rows[0];
+}
+
+
+export async function convertCart(cartId: string, client: PoolClient): Promise<Cart>{
+      const db = client;
+    const result = await db.query<Cart>(
+    `
+      UPDATE carts 
+      SET status = 'converted',
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = $1
+      AND status = 'active'
+      RETURNING *;
+    `,
+    [cartId],
+  );
+
+  return result.rows[0];
+}
+
+export async function convertCartToActive(cartId: string, client: PoolClient){
+      const db = client ?? pool;
+    const result = await db.query<Product>(
+    `
+      UPDATE carts 
+      SET status = 'active',
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = $1
+        AND status = active
+      RETURNING *;
+    `,
+    [cartId],
+  );
 
   return result.rows[0];
 }
