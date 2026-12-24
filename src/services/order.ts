@@ -1,11 +1,11 @@
 import { pool } from "../config/db.js";
-import { createOrder, createOrderItem, getOrderById, getOrdersByUserId } from "../models/orderModel.js";
+import { createOrder, createOrderItem, getOrderById, getOrderItemsByOrderId, getOrdersByUserId } from "../models/orderModel.js";
 import { convertCart, deductProductStock } from "../models/productModel.js";
 import {
   getActiveCartByUserId,
   getCartItemsForCheckout,
 } from "../models/shoppingCartModel.js";
-import { Order } from "../types/order.types.js";
+import { Order, OrderItem } from "../types/order.types.js";
 import { AppError } from "../utils/AppError.js";
 
 /**
@@ -136,4 +136,24 @@ export async function getOrderHistory(
     const order = await getOrdersByUserId(userId);
 
    return order;
+}
+
+
+export async function getOrderItemsForUser(
+  orderId: string,
+  userId: string, 
+  userRole: "customer" | "admin"
+): Promise<OrderItem[]>{
+
+   const order = await getOrderByIdForUser(
+    orderId, 
+    userId, 
+    userRole
+  );
+
+  
+   const items = await getOrderItemsByOrderId(order.id);
+
+
+   return items;
 }

@@ -3,6 +3,7 @@ import {
   checkoutCart,
   getOrderByIdForUser,
   getOrderHistory,
+  getOrderItemsForUser,
 } from "../services/order.js";
 import { AppError } from "../utils/AppError.js";
 
@@ -22,6 +23,30 @@ export async function fetchOrder(
     res.status(200).json({
       success: true,
       data: order,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function fetchOrderItems(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<Response | void> {
+  try {
+    if (!req.user) {
+      throw new AppError("Authentication is required", 401);
+    }
+    const orderId = String(req.params.id);
+    const userId = req.user.id;
+    const userRole = req.user.role;
+
+    const items = await getOrderItemsForUser(orderId, userId, userRole);
+
+    res.status(200).json({
+      success: true,
+      data: items,
     });
   } catch (error) {
     next(error);
