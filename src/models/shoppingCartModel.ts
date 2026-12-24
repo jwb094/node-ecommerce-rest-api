@@ -14,13 +14,16 @@ import { getProductById } from "./productModel.js";
  */
 export async function getActiveCartByUserId(
   userId: string,
+  client?:PoolClient,
 ): Promise<Cart | undefined> {
-  const result = await pool.query<Cart>(
+  const db = client ?? pool;
+  const result = await db.query<Cart>(
     `
         SELECT *
         FROM carts
         WHERE user_id = $1
-        AND status = 'active';
+        AND status = 'active'
+        FOR UPDATE;
       `,
     [userId],
   );

@@ -6,8 +6,11 @@ export async function createOrder(
   userId: string,
   totalAmount: string,
   shippingAddress: string,
+  client?:PoolClient,
 ): Promise<Order> {
-  const newOrder = await pool.query<Order>(
+   const db = client ?? pool;
+
+  const newOrder = await db.query<Order>(
     `
       INSERT INTO orders (user_id,
       total_amount,
@@ -27,8 +30,10 @@ export async function createOrderItem(
   productName: string,
   unitPrice: string,
   quantity: number,
+  client?:PoolClient,
 ): Promise<OrderItem> {
-  const newOrderItem = await pool.query<OrderItem>(
+   const db = client ?? pool;
+  const newOrderItem = await db.query<OrderItem>(
     `
       INSERT INTO order_items (order_id,
       product_id,
