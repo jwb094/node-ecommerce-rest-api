@@ -4,6 +4,7 @@ import { updateOrderValidator } from "../validators/orderProcessValidator.js";
 import {
   cancelOrderHandler,
   checkout,
+  fetchAllOrders,
   fetchOrder,
   fetchOrderHistory,
   fetchOrderItems,
@@ -15,6 +16,14 @@ const router = Router();
 
 // Order history
 router.get("/", authenticateToken, fetchOrderHistory);
+
+//orders
+router.get(
+  "/all",
+  authenticateToken,
+  authorizeRole("admin"),
+  fetchAllOrders,
+);
 
 // Checkout
 router.post("/checkout", authenticateToken, checkout);

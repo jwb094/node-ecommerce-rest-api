@@ -2,6 +2,7 @@ import { pool } from "../config/db.js";
 import {
   createOrder,
   createOrderItem,
+  getAllOrders,
   getOrderById,
   getOrderItemsByOrderId,
   getOrdersByUserId,
@@ -153,6 +154,13 @@ export async function getOrderItemsForUser(
   const items = await getOrderItemsByOrderId(order.id);
 
   return items;
+}
+
+export async function getOrders(): Promise<Order[]> {
+
+  const orders = await getAllOrders();
+
+  return orders;
 }
 
 export async function changeOrderStatus(

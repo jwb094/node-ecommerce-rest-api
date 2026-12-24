@@ -6,6 +6,7 @@ import {
   getOrderByIdForUser,
   getOrderHistory,
   getOrderItemsForUser,
+  getOrders,
 } from "../services/order.js";
 import { AppError } from "../utils/AppError.js";
 import { Order } from "../types/order.types.js";
@@ -170,6 +171,32 @@ export async function cancelOrderHandler(
       success: true,
       data: order,
       message: "order has been cancelled",
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+
+export async function fetchAllOrders(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+){
+  try {
+     if (!req.user) {
+      throw new AppError("Authentication is required", 401);
+    }
+
+    if (req.user.role !== "admin") {
+      throw new AppError("You do not have permission to access these orders", 403);
+    }
+
+    const orders = await getOrders();
+
+    res.status(200).json({
+      success: true,
+      data: orders,
     });
   } catch (error) {
     next(error);

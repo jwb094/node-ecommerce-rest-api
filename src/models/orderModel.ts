@@ -152,3 +152,17 @@ export async function updateOrderPaymentStatus(
 
   return result.rows[0];
 }
+
+
+
+export async function getAllOrders(): Promise<Order[]>{
+  const orders = await pool.query<Order>(
+    `
+      SELECT *
+      FROM orders
+      ORDER BY created_at DESC;`
+    ,
+  );
+
+  return orders.rows;
+}
