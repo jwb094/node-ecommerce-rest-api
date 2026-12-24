@@ -1,0 +1,24 @@
+export interface Order {
+  id: number;
+  user_id: string;
+  total_amount: number;
+  status:  | "pending" 
+  | "processing" 
+  | "shipped"  
+  | "delivered" 
+  | "cancelled";
+  payment_status: "pending" | "paid" | "failed" | "refunded";
+  shipping_address: string;
+  created_at: Date;
+  updated_at: Date;
+}
+
+export interface OrderItem {
+  id: string;
+  order_id: string;
+  product_id: string | null;
+  product_name: string;
+  unit_price: string;
+  quantity: number;
+  created_at: Date;
+}

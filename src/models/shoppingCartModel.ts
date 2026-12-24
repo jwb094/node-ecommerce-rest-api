@@ -1,3 +1,4 @@
+import { PoolClient } from "pg";
 import { pool } from "../config/db.js";
 import type { Cart } from "../types/cart.js";
 import type { CartItem } from "../types/cartItems.js";
@@ -422,4 +423,39 @@ export async function calculateCartTotal(
   );
 
   return result.rows[0];
+}
+
+type CartItemForCheckout = {
+  cart_id: string;
+  product_id: string;
+  quantity: number;
+  name: string;
+  price: string;
+  stock_quantity: number;
+  is_active: boolean;
+  deleted_at: Date | null;
+};
+
+export async function getCartItemsForCheckout(
+  cartId: string,
+  client: PoolClient,
+): Promise<CartItemForCheckout[]> {
+  const cartItems = await client.query<CartItemForCheckout>(
+    `
+        SELECT cart_id,product_id,quantity,
+        prd.name,
+        prd.price,
+        prd.stock_quantity,
+        prd.is_active,
+        prd.deleted_at
+        FROM cart_items
+        JOIN products prd
+        ON cart_items.product_id = prd.id
+        WHERE cart_items.cart_id = $1
+        FOR UPDATE OF cart_items, prd;
+      `,
+    [cartId],
+  );
+
+  return cartItems.rows;
 }
