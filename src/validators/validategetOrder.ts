@@ -1,7 +1,9 @@
 import type { Request, Response, NextFunction } from "express";
+import { ORDER_STATUSES } from "../types/order.types.js";
 import { AppError } from "../utils/AppError.js";
 
 function readPositiveInteger(value: unknown, name: string): number {
+  // Reject non-integer query values before converting them to numbers.
   if (typeof value !== "string" || !/^\d+$/.test(value)) {
     throw new AppError(`${name} must be a positive integer.`, 400);
   }
@@ -19,6 +21,16 @@ export function validateGetOrder(
   _res: Response,
   next: NextFunction,
 ) {
+  if (req.query.status !== undefined) {
+    if (typeof req.query.status !== "string") {
+      throw new AppError("status must be a string.", 400);
+    }
+
+    if (!ORDER_STATUSES.has(req.query.status)) {
+      throw new AppError("Invalid order status.", 400);
+    }
+  }
+
   if (req.query.limit !== undefined) {
     const limit = readPositiveInteger(req.query.limit, "limit");
     if (limit > 100) {

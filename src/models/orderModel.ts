@@ -149,28 +149,50 @@ export async function updateOrderPaymentStatus(
 export async function getAllOrders(
   limit: number,
   offset: number,
+  status?: string,
 ): Promise<Order[]> {
+  const values: (number | string)[] = [limit, offset];
+
+  let whereClause = "";
+
+  if (status) {
+    values.push(status);
+    whereClause = "WHERE status = $3";
+  }
+
   const orders = await pool.query<Order>(
     `
       SELECT *
       FROM orders
+      ${whereClause}
       ORDER BY created_at DESC
       LIMIT $1
-      OFFSET $2;`,
-      [limit, offset],
+      OFFSET $2;
+    `,
+    values,
   );
 
   return orders.rows;
 }
 
+export async function getOrdersCount(
+  status?: string,
+): Promise<number> {
+  let whereClause = "";
+  const values: string[] = [];
 
+  if (status) {
+    values.push(status);
+    whereClause = "WHERE status = $1";
+  }
 
-export async function getOrdersCount(): Promise<number> {
   const result = await pool.query<OrderCount>(
     `
-      SELECT COUNT (*)
-      FROM orders;
-    `
+      SELECT COUNT(*) AS count
+      FROM orders
+      ${whereClause};
+    `,
+    values,
   );
 
   return Number(result.rows[0].count);
