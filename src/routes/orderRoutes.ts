@@ -11,6 +11,7 @@ import {
   updateOrder
 } from "../controllers/orders.js";
 import { authorizeRole } from "../middleware/authorizeRole.js";
+import { validateGetOrder } from "../validators/validategetOrder.js";
 
 const router = Router();
 
@@ -22,6 +23,7 @@ router.get(
   "/all",
   authenticateToken,
   authorizeRole("admin"),
+  validateGetOrder,
   fetchAllOrders,
 );
 

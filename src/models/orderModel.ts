@@ -1,18 +1,14 @@
 import { PoolClient } from "pg";
 import { pool } from "../config/db.js";
-import type { Order, OrderItem } from "../types/order.types.js";
-
-
-
-
+import type { Order, OrderCount, OrderItem } from "../types/order.types.js";
 
 export async function createOrder(
   userId: string,
   totalAmount: string,
   shippingAddress: string,
-  client?:PoolClient,
+  client?: PoolClient,
 ): Promise<Order> {
-   const db = client ?? pool;
+  const db = client ?? pool;
 
   const newOrder = await db.query<Order>(
     `
@@ -34,9 +30,9 @@ export async function createOrderItem(
   productName: string,
   unitPrice: string,
   quantity: number,
-  client?:PoolClient,
+  client?: PoolClient,
 ): Promise<OrderItem> {
-   const db = client ?? pool;
+  const db = client ?? pool;
   const newOrderItem = await db.query<OrderItem>(
     `
       INSERT INTO order_items (order_id,
@@ -95,7 +91,7 @@ export async function getOrderItemsByOrderId(
   orderId: string,
   client?: PoolClient,
 ): Promise<OrderItem[]> {
-    const db = client ?? pool;
+  const db = client ?? pool;
 
   const customerOrderItems = await db.query<OrderItem>(
     `
@@ -106,17 +102,14 @@ export async function getOrderItemsByOrderId(
   );
 
   return customerOrderItems.rows;
-
 }
-
 
 export async function updateOrderStatus(
   orderId: string,
   status: Order["status"],
   client?: PoolClient,
 ): Promise<Order | undefined> {
-
-    const db = client ?? pool;
+  const db = client ?? pool;
 
   const result = await db.query<Order>(
     `
@@ -126,7 +119,7 @@ export async function updateOrderStatus(
       WHERE id = $2
       RETURNING *;
     `,
-    [status,orderId],
+    [status, orderId],
   );
 
   return result.rows[0];
@@ -137,7 +130,7 @@ export async function updateOrderPaymentStatus(
   paymentStatus: Order["payment_status"],
   client?: PoolClient,
 ): Promise<Order | undefined> {
-    const db = client ?? pool;
+  const db = client ?? pool;
 
   const result = await db.query<Order>(
     `
@@ -147,22 +140,38 @@ export async function updateOrderPaymentStatus(
       WHERE id = $2
       RETURNING *;
     `,
-    [paymentStatus,orderId],
+    [paymentStatus, orderId],
   );
 
   return result.rows[0];
 }
 
-
-
-export async function getAllOrders(): Promise<Order[]>{
+export async function getAllOrders(
+  limit: number,
+  offset: number,
+): Promise<Order[]> {
   const orders = await pool.query<Order>(
     `
       SELECT *
       FROM orders
-      ORDER BY created_at DESC;`
-    ,
+      ORDER BY created_at DESC
+      LIMIT $1
+      OFFSET $2;`,
+      [limit, offset],
   );
 
   return orders.rows;
+}
+
+
+
+export async function getOrdersCount(): Promise<number> {
+  const result = await pool.query<OrderCount>(
+    `
+      SELECT COUNT (*)
+      FROM orders;
+    `
+  );
+
+  return Number(result.rows[0].count);
 }

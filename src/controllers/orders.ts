@@ -137,7 +137,7 @@ export async function updateOrder(
   // Your implementation
   try {
     const orderId = String(req.params.id);
-   const orderStatus = req.body.status as Order["status"];
+    const orderStatus = req.body.status as Order["status"];
     const order = await changeOrderStatus(orderId, orderStatus);
     res.status(200).json({
       success: true,
@@ -149,13 +149,11 @@ export async function updateOrder(
   }
 }
 
-
-
 export async function cancelOrderHandler(
   req: Request,
   res: Response,
   next: NextFunction,
-){
+) {
   try {
     if (!req.user) {
       throw new AppError("Authentication is required", 401);
@@ -177,26 +175,37 @@ export async function cancelOrderHandler(
   }
 }
 
-
 export async function fetchAllOrders(
   req: Request,
   res: Response,
   next: NextFunction,
-){
+) {
   try {
-     if (!req.user) {
+    if (!req.user) {
       throw new AppError("Authentication is required", 401);
     }
 
     if (req.user.role !== "admin") {
-      throw new AppError("You do not have permission to access these orders", 403);
+      throw new AppError(
+        "You do not have permission to access these orders",
+        403,
+      );
     }
 
-    const orders = await getOrders();
+    const limit = Number(req.query.limit ?? 10);
+    const page = Number(req.query.page ?? 1);
+
+    const orders = await getOrders(limit, page);
 
     res.status(200).json({
       success: true,
-      data: orders,
+      data: orders.orders,
+      page: orders.currentPage,
+      limit: orders.limit,
+      total: orders.totalOrders,
+      totalPages: orders.totalPages,
+      hasNextPage: orders.currentPage < orders.totalPages,
+      hasPreviousPage: orders.currentPage > 1,
     });
   } catch (error) {
     next(error);
