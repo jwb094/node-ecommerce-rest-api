@@ -5,6 +5,7 @@ import productRoutes from "./routes/productRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import cartsRoutes from "./routes/cartsRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
+import inventoryRoutes from "./routes/inventoryRoutes.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 // Create an Express application.
 const app = express();
@@ -27,6 +28,7 @@ app.use("/api/categories", categoryRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/cart", cartsRoutes);
 app.use("/api/orders", orderRoutes);
+app.use("/api/inventory", inventoryRoutes);
 // Centralised error handling — keep this last.
 app.use(errorHandler);
 

@@ -11,3 +11,12 @@ export interface Product{
     updated_at:Date;
     deleted_at: Date | null;
 }
+
+
+
+export interface StockInventory{
+    id:string;
+    name:string;
+     sku:string;
+    stock_quantity:number;
+}
