@@ -4,6 +4,8 @@ import type { Product } from "../types/products.js";
 import { AppError } from "../utils/AppError.js";
 import { Cart } from "../types/cart.js";
 
+/** fetchAllProducts implementation.
+ */
 export async function fetchAllProducts(): Promise<Product[]> {
   const result = await pool.query<Product>(`
     SELECT id, name, category_id, description, sku,
@@ -17,6 +19,10 @@ export async function fetchAllProducts(): Promise<Product[]> {
   return result.rows;
 }
 
+/** getProductById implementation.
+ * @param productId - Function input.
+ * @param client - Function input.
+ */
 export async function getProductById(
   productId: string,
   client?: PoolClient,
@@ -44,6 +50,14 @@ export async function getProductById(
   return product;
 }
 
+/** newProduct implementation.
+ * @param category_id - Function input.
+ * @param name - Function input.
+ * @param sku - Function input.
+ * @param price - Function input.
+ * @param stock_quantity - Function input.
+ * @param description - Function input.
+ */
 export async function newProduct(
   category_id: string,
   name: string,
@@ -64,6 +78,15 @@ export async function newProduct(
   return result.rows[0];
 }
 
+/** updateProductById implementation.
+ * @param productId - Function input.
+ * @param category_id - Function input.
+ * @param name - Function input.
+ * @param sku - Function input.
+ * @param price - Function input.
+ * @param stock_quantity - Function input.
+ * @param description - Function input.
+ */
 export async function updateProductById(
   productId: string,
   category_id: string,
@@ -97,6 +120,11 @@ export async function updateProductById(
   return updatedProduct;
 }
 
+/** deductProductStock implementation.
+ * @param productId - Function input.
+ * @param quantity - Function input.
+ * @param client - Function input.
+ */
 export async function deductProductStock(
   productId: string,
   quantity: number,
@@ -129,6 +157,9 @@ export async function deductProductStock(
   return product;
 }
 
+/** softDeleteProductById implementation.
+ * @param productId - Function input.
+ */
 export async function softDeleteProductById(
   productId: string,
 ): Promise<Product> {
@@ -152,6 +183,9 @@ export async function softDeleteProductById(
   return deletedProduct;
 }
 
+/** deleteProductById implementation.
+ * @param productId - Function input.
+ */
 export async function deleteProductById(productId: string): Promise<void> {
   const result = await pool.query(
     `
@@ -210,6 +244,10 @@ export async function restoreProductById(productId: string): Promise<Product> {
   return result.rows[0];
 }
 
+/** convertCart implementation.
+ * @param cartId - Function input.
+ * @param client - Function input.
+ */
 export async function convertCart(
   cartId: string,
   client: PoolClient,
@@ -230,6 +268,10 @@ export async function convertCart(
   return result.rows[0];
 }
 
+/** convertCartToActive implementation.
+ * @param cartId - Function input.
+ * @param client - Function input.
+ */
 export async function convertCartToActive(cartId: string, client: PoolClient) {
   const db = client ?? pool;
   const result = await db.query<Product>(
@@ -247,6 +289,11 @@ export async function convertCartToActive(cartId: string, client: PoolClient) {
   return result.rows[0];
 }
 
+/** restoreProductStock implementation.
+ * @param productId - Function input.
+ * @param quantity - Function input.
+ * @param client - Function input.
+ */
 export async function restoreProductStock(
   productId: string,
   quantity: number,

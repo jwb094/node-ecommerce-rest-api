@@ -2,6 +2,8 @@ import { pool } from "../config/db.js";
 import type { PoolClient } from "pg";
 import type { Category } from "../types/category.js";
 import { AppError } from "../utils/AppError.js";
+/** fetchAllCategories implementation.
+ */
 export async function fetchAllCategories(): Promise<Category[]> {
   const result = await pool.query<Category>(`
     SELECT id, name, slug, description, created_at, updated_at
@@ -11,6 +13,10 @@ export async function fetchAllCategories(): Promise<Category[]> {
   return result.rows;
 }
 
+/** getCategoryById implementation.
+ * @param categoryId - Function input.
+ * @param client - Function input.
+ */
 export async function getCategoryById(
   categoryId: number,
   client?: PoolClient,
@@ -28,6 +34,11 @@ export async function getCategoryById(
   return result.rows[0];
 }
 
+/** createCategory implementation.
+ * @param name - Function input.
+ * @param slug - Function input.
+ * @param description - Function input.
+ */
 export async function createCategory(
   name: string,
   slug: string,
@@ -65,6 +76,9 @@ export async function createCategory(
   }
 }
 
+/** deleteCategoryById implementation.
+ * @param categoryId - Function input.
+ */
 export async function deleteCategoryById(categoryId: number) {
   const client = await pool.connect();
   try {
@@ -94,6 +108,12 @@ export async function deleteCategoryById(categoryId: number) {
   }
 }
 
+/** updateCategoryById implementation.
+ * @param categoryId - Function input.
+ * @param name - Function input.
+ * @param slug - Function input.
+ * @param description - Function input.
+ */
 export async function updateCategoryById(
   categoryId: number,
   name: string,

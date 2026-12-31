@@ -2,6 +2,11 @@ import type { Request, Response, NextFunction } from "express";
 import { ORDER_STATUSES } from "../types/order.types.js";
 import { AppError } from "../utils/AppError.js";
 
+/** updateOrderValidator implementation.
+ * @param req - Function input.
+ * @param _res - Function input.
+ * @param next - Function input.
+ */
 export function updateOrderValidator(
   req: Request,
   _res: Response,

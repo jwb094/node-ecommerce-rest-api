@@ -122,6 +122,11 @@ export async function checkoutCart(userId: string, shippingAddress: string) {
   }
 }
 
+/** getOrderByIdForUser implementation.
+ * @param orderId - Function input.
+ * @param userId - Function input.
+ * @param userRole - Function input.
+ */
 export async function getOrderByIdForUser(
   orderId: string,
   userId: string,
@@ -140,6 +145,9 @@ export async function getOrderByIdForUser(
   return order;
 }
 
+/** getOrderHistory implementation.
+ * @param userId - Function input.
+ */
 export async function getOrderHistory(userId: string): Promise<Order[]> {
   // Your implementation
   const order = await getOrdersByUserId(userId);
@@ -147,6 +155,11 @@ export async function getOrderHistory(userId: string): Promise<Order[]> {
   return order;
 }
 
+/** getOrderItemsForUser implementation.
+ * @param orderId - Function input.
+ * @param userId - Function input.
+ * @param userRole - Function input.
+ */
 export async function getOrderItemsForUser(
   orderId: string,
   userId: string,
@@ -159,6 +172,11 @@ export async function getOrderItemsForUser(
   return items;
 }
 
+/** getOrders implementation.
+ * @param limit - Function input.
+ * @param page - Function input.
+ * @param status - Function input.
+ */
 export async function getOrders(
   limit: number,
   page: number,
@@ -187,6 +205,10 @@ export async function getOrders(
   };
 }
 
+/** changeOrderStatus implementation.
+ * @param orderId - Function input.
+ * @param status - Function input.
+ */
 export async function changeOrderStatus(
   orderId: string,
   status: Order["status"],
@@ -214,6 +236,11 @@ export async function changeOrderStatus(
   return orderUpdated;
 }
 
+/** changeOrderPaymentStatus implementation.
+ * @param orderId - Function input.
+ * @param paymentStatus - Function input.
+ * @param client - Function input.
+ */
 export async function changeOrderPaymentStatus(
   orderId: string,
   paymentStatus: Order["payment_status"],
@@ -250,6 +277,11 @@ export async function changeOrderPaymentStatus(
   return updatedOrder;
 }
 
+/** cancelOrder implementation.
+ * @param orderId - Function input.
+ * @param userId - Function input.
+ * @param userRole - Function input.
+ */
 export async function cancelOrder(
   orderId: string,
   userId: string,

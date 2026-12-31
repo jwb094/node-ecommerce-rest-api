@@ -8,7 +8,12 @@ import {
 } from "../services/auth.js";
 import { JWT_SECRET } from "../config/auth.js";
 
-export async function registerNewUser(
+/** registerNewUserController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function registerNewUserController(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -73,7 +78,7 @@ export async function registerNewUser(
  * @param next - Express next function used to forward errors.
  * @returns A promise that resolves after the login response is sent or an error is forwarded.
  */
-export async function loginUser(
+export async function loginUserController(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -106,7 +111,12 @@ export async function loginUser(
   }
 }
 
-export async function getCurrentUser(
+/** getCurrentUserController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function getCurrentUserController(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -122,7 +132,7 @@ export async function getCurrentUser(
 }
 
 /** Handles user logout by revoking the bearer token. */
-export async function logoutUser(
+export async function logoutUserController(
   req: Request,
   res: Response,
   next: NextFunction,

@@ -1,13 +1,13 @@
 import { Router } from "express";
 import {
-  createProduct,
-  deleteProduct,
-  getDeletedProducts,
-  getProductById,
-  getProducts,
-  restoreProductFromSoftDelete,
-  softDeleteProduct,
-  updateProduct,
+  createProductController,
+  deleteProductController,
+  getDeletedProductsController,
+  getProductByIdController,
+  getProductsController,
+  restoreProductFromSoftDeleteController,
+  softDeleteProductController,
+  updateProductController,
 } from "../controllers/products.js";
 import { validateProductId } from "../validators/productValidator.js";
 import { createProductValidator } from "../validators/createProductValidator.js";
@@ -16,16 +16,16 @@ import { authenticateToken } from "../middleware/authenticate.js";
 import { authorizeRole } from "../middleware/authorizeRole.js";
 
 const router = Router();
-router.get("/", getProducts);
+router.get("/", getProductsController);
 
 router.get(
   "/recycle-bin",
   authenticateToken,
   authorizeRole("admin"),
-  getDeletedProducts,
+  getDeletedProductsController,
 );
 
-router.get("/:id", validateProductId, getProductById);
+router.get("/:id", validateProductId, getProductByIdController);
 
 // Admin-only product management
 router.post(
@@ -33,7 +33,7 @@ router.post(
   authenticateToken,
   authorizeRole("admin"),
   createProductValidator,
-  createProduct,
+  createProductController,
 );
 
 router.put(
@@ -42,7 +42,7 @@ router.put(
   authorizeRole("admin"),
   validateProductId,
   updateProductValidator,
-  updateProduct,
+  updateProductController,
 );
 
 // More specific DELETE route first
@@ -51,7 +51,7 @@ router.delete(
   authenticateToken,
   authorizeRole("admin"),
   validateProductId,
-  deleteProduct,
+  deleteProductController,
 );
 
 router.delete(
@@ -59,7 +59,7 @@ router.delete(
   authenticateToken,
   authorizeRole("admin"),
   validateProductId,
-  softDeleteProduct,
+  softDeleteProductController,
 );
 
 router.patch(
@@ -67,7 +67,7 @@ router.patch(
   authenticateToken,
   authorizeRole("admin"),
   validateProductId,
-  restoreProductFromSoftDelete,
+  restoreProductFromSoftDeleteController,
 );
 
 export default router;

@@ -1,5 +1,10 @@
 import type { Request, Response, NextFunction } from "express";
 
+/** createProductValidator implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
 export function createProductValidator(
   req: Request,
   res: Response,

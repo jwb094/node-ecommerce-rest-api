@@ -10,7 +10,12 @@ import {
 } from "../services/shoppingCart.js";
 import { AppError } from "../utils/AppError.js";
 
-export async function getActiveCart(
+/** getActiveCartController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function getActiveCartController(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -30,7 +35,12 @@ export async function getActiveCart(
   }
 }
 
-export async function createCart(
+/** createCartController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function createCartController(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -51,7 +61,12 @@ export async function createCart(
   }
 }
 
-export async function addToCart(
+/** addToCartController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function addToCartController(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -81,7 +96,12 @@ export async function addToCart(
 }
 
 
-export async function updateProductQuantityInCart  (
+/** updateProductQuantityInCartController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function updateProductQuantityInCartController  (
   req: Request,
   res: Response,
   next: NextFunction,
@@ -109,7 +129,12 @@ export async function updateProductQuantityInCart  (
   }
 }
 
-export async function deleteProductFromCart(  req: Request,
+/** deleteProductFromCartController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function deleteProductFromCartController(  req: Request,
   res: Response,
   next: NextFunction,
 ): Promise<Response | void> {
@@ -134,6 +159,11 @@ export async function deleteProductFromCart(  req: Request,
 }
 
 
+/** clearCustomerCartController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
 export async function clearCustomerCartController(  req: Request,
   res: Response,
   next: NextFunction,
@@ -156,7 +186,12 @@ export async function clearCustomerCartController(  req: Request,
 }
 
 
-export async function getCustomerCartTotal(  req: Request,
+/** getCustomerCartTotalController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function getCustomerCartTotalController(  req: Request,
   res: Response,
   next: NextFunction,
 ): Promise<Response | void> {

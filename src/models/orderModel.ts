@@ -2,6 +2,12 @@ import { PoolClient } from "pg";
 import { pool } from "../config/db.js";
 import type { Order, OrderCount, OrderItem } from "../types/order.types.js";
 
+/** createOrder implementation.
+ * @param userId - Function input.
+ * @param totalAmount - Function input.
+ * @param shippingAddress - Function input.
+ * @param client - Function input.
+ */
 export async function createOrder(
   userId: string,
   totalAmount: string,
@@ -24,6 +30,14 @@ export async function createOrder(
   return newOrder.rows[0];
 }
 
+/** createOrderItem implementation.
+ * @param orderId - Function input.
+ * @param productId - Function input.
+ * @param productName - Function input.
+ * @param unitPrice - Function input.
+ * @param quantity - Function input.
+ * @param client - Function input.
+ */
 export async function createOrderItem(
   orderId: string,
   productId: string,
@@ -49,6 +63,10 @@ export async function createOrderItem(
   return newOrderItem.rows[0];
 }
 
+/** getOrderById implementation.
+ * @param orderId - Function input.
+ * @param client - Function input.
+ */
 export async function getOrderById(
   orderId: string,
   client?: PoolClient,
@@ -69,6 +87,10 @@ export async function getOrderById(
   return result.rows[0];
 }
 
+/** getOrdersByUserId implementation.
+ * @param userId - Function input.
+ * @param client - Function input.
+ */
 export async function getOrdersByUserId(
   userId: string,
   client?: PoolClient,
@@ -87,6 +109,10 @@ export async function getOrdersByUserId(
   return customerOrderHistory.rows;
 }
 
+/** getOrderItemsByOrderId implementation.
+ * @param orderId - Function input.
+ * @param client - Function input.
+ */
 export async function getOrderItemsByOrderId(
   orderId: string,
   client?: PoolClient,
@@ -104,6 +130,11 @@ export async function getOrderItemsByOrderId(
   return customerOrderItems.rows;
 }
 
+/** updateOrderStatus implementation.
+ * @param orderId - Function input.
+ * @param status - Function input.
+ * @param client - Function input.
+ */
 export async function updateOrderStatus(
   orderId: string,
   status: Order["status"],
@@ -126,6 +157,11 @@ export async function updateOrderStatus(
 }
 
 
+/** updateOrderPaymentStatus implementation.
+ * @param orderId - Function input.
+ * @param paymentStatus - Function input.
+ * @param client - Function input.
+ */
 export async function updateOrderPaymentStatus(
   orderId: string,
   paymentStatus: Order["payment_status"],
@@ -147,6 +183,11 @@ export async function updateOrderPaymentStatus(
   return result.rows[0];
 }
 
+/** getAllOrders implementation.
+ * @param limit - Function input.
+ * @param offset - Function input.
+ * @param status - Function input.
+ */
 export async function getAllOrders(
   limit: number,
   offset: number,
@@ -176,6 +217,9 @@ export async function getAllOrders(
   return orders.rows;
 }
 
+/** getOrdersCount implementation.
+ * @param status - Function input.
+ */
 export async function getOrdersCount(
   status?: string,
 ): Promise<number> {

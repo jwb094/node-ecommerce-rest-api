@@ -19,7 +19,7 @@ import { Order } from "../types/order.types.js";
  * @param res - Response used to return the order.
  * @param next - Forwards errors to the error-handling middleware.
  */
-export async function fetchOrder(
+export async function fetchOrderController(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -48,7 +48,7 @@ export async function fetchOrder(
  * @param res - Response used to return the order items.
  * @param next - Forwards errors to the error-handling middleware.
  */
-export async function fetchOrderItems(
+export async function fetchOrderItemsController(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -79,7 +79,7 @@ export async function fetchOrderItems(
  * @param res - Response used to return the order history.
  * @param next - Forwards errors to the error-handling middleware.
  */
-export async function fetchOrderHistory(
+export async function fetchOrderHistoryController(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -108,7 +108,7 @@ export async function fetchOrderHistory(
  * @param res - Response used to return the created order.
  * @param next - Forwards errors to the error-handling middleware.
  */
-export async function checkout(
+export async function checkoutController(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -130,7 +130,12 @@ export async function checkout(
   }
 }
 
-export async function updateOrder(
+/** updateOrderController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function updateOrderController(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -150,7 +155,12 @@ export async function updateOrder(
   }
 }
 
-export async function cancelOrderHandler(
+/** cancelOrderHandlerController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function cancelOrderHandlerController(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -176,7 +186,12 @@ export async function cancelOrderHandler(
   }
 }
 
-export async function fetchAllOrders(
+/** fetchAllOrdersController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function fetchAllOrdersController(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -214,6 +229,11 @@ export async function fetchAllOrders(
   }
 }
 
+/** updateOrderPaymentStatusController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
 export async function updateOrderPaymentStatusController(
   req: Request,
   res: Response,

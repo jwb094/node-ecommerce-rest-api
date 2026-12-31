@@ -1,6 +1,9 @@
 import type { NextFunction, Request, Response } from "express";
 import { AppError } from "../utils/AppError.js";
 
+/** authorizeRole implementation.
+ * @param roles - Function input.
+ */
 export function authorizeRole(...roles: ("customer" | "admin")[]) {
   return (req: Request, res: Response, next: NextFunction): void => {
     // Permission check goes here

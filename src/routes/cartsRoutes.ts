@@ -1,23 +1,23 @@
 import { Router } from "express";
-import { createCart, 
-    getActiveCart,
-    addToCart,
-    updateProductQuantityInCart,
-    deleteProductFromCart, 
+import { createCartController,
+    getActiveCartController,
+    addToCartController,
+    updateProductQuantityInCartController,
+    deleteProductFromCartController,
     clearCustomerCartController,
-getCustomerCartTotal } from "../controllers/cartController.js";
+getCustomerCartTotalController } from "../controllers/cartController.js";
 import { authenticateToken } from "../middleware/authenticate.js";
 import { addToCartValidator } from "../validators/shoppingCartValidator.js";
 import { updateProductQuantityValidator } from "../validators/updateProductQuantityValidator.js";
 
 const router = Router();
-router.get("/", authenticateToken, getActiveCart);
-router.get("/total", authenticateToken, getCustomerCartTotal);
-router.post("/", authenticateToken, createCart);
-router.post("/items", authenticateToken, addToCartValidator ,addToCart);
+router.get("/", authenticateToken, getActiveCartController);
+router.get("/total", authenticateToken, getCustomerCartTotalController);
+router.post("/", authenticateToken, createCartController);
+router.post("/items", authenticateToken, addToCartValidator ,addToCartController);
 router.patch("/items/:productId",
     authenticateToken,updateProductQuantityValidator,
-    updateProductQuantityInCart);
-router.delete("/items/:productId",authenticateToken,deleteProductFromCart);
+    updateProductQuantityInCartController);
+router.delete("/items/:productId",authenticateToken,deleteProductFromCartController);
 router.delete("/",authenticateToken,clearCustomerCartController);
 export default router;

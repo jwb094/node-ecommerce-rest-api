@@ -2,32 +2,32 @@ import { Router } from "express";
 import { authenticateToken } from "../middleware/authenticate.js";
 import { authorizeRole } from "../middleware/authorizeRole.js";
 import {
-  createCategory,
-  getCategories,
-  getCategoryById,
-  deleteCategory,
-  updateCategory,
+  createCategoryController,
+  getCategoriesController,
+  getCategoryByIdController,
+  deleteCategoryController,
+  updateCategoryController,
 } from "../controllers/category.js";
 
 const router = Router();
 
 router.get("/",
-  getCategories);
+  getCategoriesController);
 router.get("/:id", 
-  getCategoryById);
+  getCategoryByIdController);
 router.post(
   "/",
   authenticateToken,
   authorizeRole("admin"),
-  createCategory,
+  createCategoryController,
 );
 router.put("/:id", 
     authenticateToken,
   authorizeRole("admin"),
-  updateCategory);
+  updateCategoryController);
 router.delete("/:id",
   authenticateToken,
   authorizeRole("admin"),
-  deleteCategory);
+  deleteCategoryController);
 
 export default router;

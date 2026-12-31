@@ -2,13 +2,13 @@ import { Router } from "express";
 import { authenticateToken } from "../middleware/authenticate.js";
 import { updateOrderValidator } from "../validators/orderProcessValidator.js";
 import {
-  cancelOrderHandler,
-  checkout,
-  fetchAllOrders,
-  fetchOrder,
-  fetchOrderHistory,
-  fetchOrderItems,
-  updateOrder,
+  cancelOrderHandlerController,
+  checkoutController,
+  fetchAllOrdersController,
+  fetchOrderController,
+  fetchOrderHistoryController,
+  fetchOrderItemsController,
+  updateOrderController,
   updateOrderPaymentStatusController,
 } from "../controllers/orders.js";
 import { authorizeRole } from "../middleware/authorizeRole.js";
@@ -18,7 +18,7 @@ import { updatePaymentStatusValidator } from "../validators/updatePaymentStatusV
 const router = Router();
 
 // Order history
-router.get("/", authenticateToken, fetchOrderHistory);
+router.get("/", authenticateToken, fetchOrderHistoryController);
 
 //orders
 router.get(
@@ -26,17 +26,17 @@ router.get(
   authenticateToken,
   authorizeRole("admin"),
   validateGetOrder,
-  fetchAllOrders,
+  fetchAllOrdersController,
 );
 
 // Checkout
-router.post("/checkout", authenticateToken, checkout);
+router.post("/checkoutController", authenticateToken, checkoutController);
 
 // Order items
-router.get("/:id/items", authenticateToken, fetchOrderItems);
+router.get("/:id/items", authenticateToken, fetchOrderItemsController);
 
 // Single order
-router.get("/:id", authenticateToken, fetchOrder);
+router.get("/:id", authenticateToken, fetchOrderController);
 
 // change order status
 router.patch(
@@ -44,7 +44,7 @@ router.patch(
   authenticateToken,
   authorizeRole("admin"),
   updateOrderValidator,
-  updateOrder,
+  updateOrderController,
 );
 
 router.patch(
@@ -59,7 +59,7 @@ router.patch(
 router.patch(
   "/:id/cancel",
   authenticateToken,
-  cancelOrderHandler,
+  cancelOrderHandlerController,
 );
 
 export default router;

@@ -76,6 +76,11 @@ export async function createActiveCart(
   }
 }
 
+/** addItemToCart implementation.
+ * @param userId - Function input.
+ * @param productId - Function input.
+ * @param quantity - Function input.
+ */
 export async function addItemToCart(
   userId: string,
   productId: string,
@@ -94,6 +99,11 @@ export async function addItemToCart(
   return result;
 }
 
+/** updateCartItemQuantity implementation.
+ * @param userId - Function input.
+ * @param productId - Function input.
+ * @param quantity - Function input.
+ */
 export async function updateCartItemQuantity(
   userId: string,
   productId: string,
@@ -121,6 +131,10 @@ export async function updateCartItemQuantity(
   };
 }
 
+/** eraseProductFromCart implementation.
+ * @param userId - Function input.
+ * @param productId - Function input.
+ */
 export async function eraseProductFromCart(
   userId: string,
   productId: string,
@@ -134,6 +148,9 @@ export async function eraseProductFromCart(
   };
 }
 
+/** clearCustomerCart implementation.
+ * @param userId - Function input.
+ */
 export async function clearCustomerCart(
   userId: string,
 ): Promise<{ message: string }> {
@@ -147,6 +164,9 @@ export async function clearCustomerCart(
 }
 
 
+/** getCartTotal implementation.
+ * @param userId - Function input.
+ */
 export async function getCartTotal(
   userId: string,
 ): Promise<{ cart_total: string| number }> {

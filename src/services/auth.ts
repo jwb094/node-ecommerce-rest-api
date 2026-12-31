@@ -4,6 +4,12 @@ import type { User } from "../types/users.js";
 import { AppError } from "../utils/AppError.js";
 import { generateToken } from "../utils/token.js";
 import { revokeToken } from "../models/tokenModel.js";
+/** registerUser implementation.
+ * @param firstName - Function input.
+ * @param lastName - Function input.
+ * @param email - Function input.
+ * @param password - Function input.
+ */
 export async function registerUser(
   firstName: string,
   lastName: string,

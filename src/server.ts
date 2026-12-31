@@ -8,6 +8,8 @@ const PORT = Number(process.env.PORT) || 3000;
 
 // Start the server.
 
+/** startServer implementation.
+ */
 async function startServer(): Promise<void> {
   // Connect to the database.
   await connectDatabase();

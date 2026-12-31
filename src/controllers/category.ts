@@ -9,7 +9,12 @@ import {
 } from "../services/category.js";
 import type { Category } from "../types/category.js";
 
-export async function createCategory(
+/** createCategoryController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function createCategoryController(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -53,7 +58,12 @@ export async function createCategory(
   }
 }
 
-export async function getCategories(
+/** getCategoriesController implementation.
+ * @param _req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function getCategoriesController(
   _req: Request,
   res: Response,
   next: NextFunction,
@@ -69,7 +79,12 @@ export async function getCategories(
   }
 }
 
-export async function getCategoryById(
+/** getCategoryByIdController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function getCategoryByIdController(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -98,7 +113,12 @@ export async function getCategoryById(
   }
 }
 
-export async function updateCategory(
+/** updateCategoryController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function updateCategoryController(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -149,7 +169,12 @@ export async function updateCategory(
   }
 }
 
-export async function deleteCategory(
+/** deleteCategoryController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function deleteCategoryController(
   req: Request,
   res: Response,
   next: NextFunction,

@@ -439,6 +439,10 @@ type CartItemForCheckout = {
   deleted_at: Date | null;
 };
 
+/** getCartItemsForCheckout implementation.
+ * @param cartId - Function input.
+ * @param client - Function input.
+ */
 export async function getCartItemsForCheckout(
   cartId: string,
   client: PoolClient,

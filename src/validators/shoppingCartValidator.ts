@@ -1,6 +1,11 @@
 import type { Request, Response, NextFunction } from "express";
 import { AppError } from "../utils/AppError.js";
 
+/** addToCartValidator implementation.
+ * @param req - Function input.
+ * @param _res - Function input.
+ * @param next - Function input.
+ */
 export function addToCartValidator(
   req: Request,
   _res: Response,

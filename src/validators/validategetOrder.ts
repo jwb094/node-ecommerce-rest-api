@@ -2,6 +2,10 @@ import type { Request, Response, NextFunction } from "express";
 import { ORDER_STATUSES } from "../types/order.types.js";
 import { AppError } from "../utils/AppError.js";
 
+/** readPositiveInteger implementation.
+ * @param value - Function input.
+ * @param name - Function input.
+ */
 function readPositiveInteger(value: unknown, name: string): number {
   // Reject non-integer query values before converting them to numbers.
   if (typeof value !== "string" || !/^\d+$/.test(value)) {
@@ -16,6 +20,11 @@ function readPositiveInteger(value: unknown, name: string): number {
   return parsed;
 }
 
+/** validateGetOrder implementation.
+ * @param req - Function input.
+ * @param _res - Function input.
+ * @param next - Function input.
+ */
 export function validateGetOrder(
   req: Request,
   _res: Response,

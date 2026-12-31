@@ -10,7 +10,12 @@ import {
   updateProduct as updateProductService,
 } from "../services/products.js";
 
-export async function createProduct(
+/** createProductController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function createProductController(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -34,7 +39,12 @@ export async function createProduct(
   }
 }
 
-export async function getProducts(
+/** getProductsController implementation.
+ * @param _req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function getProductsController(
   _req: Request,
   res: Response,
   next: NextFunction,
@@ -51,7 +61,12 @@ export async function getProducts(
   }
 }
 
-export async function getProductById(
+/** getProductByIdController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function getProductByIdController(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -68,7 +83,12 @@ export async function getProductById(
   }
 }
 
-export async function getDeletedProducts(
+/** getDeletedProductsController implementation.
+ * @param _req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function getDeletedProductsController(
   _req: Request,
   res: Response,
   next: NextFunction,
@@ -81,7 +101,12 @@ export async function getDeletedProducts(
   }
 }
 
-export async function updateProduct(
+/** updateProductController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function updateProductController(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -106,7 +131,12 @@ export async function updateProduct(
   }
 }
 
-export async function softDeleteProduct(
+/** softDeleteProductController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function softDeleteProductController(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -124,7 +154,12 @@ export async function softDeleteProduct(
   }
 }
 
-export async function restoreProductFromSoftDelete(
+/** restoreProductFromSoftDeleteController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function restoreProductFromSoftDeleteController(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -141,7 +176,12 @@ export async function restoreProductFromSoftDelete(
   }
 }
 
-export async function deleteProduct(
+/** deleteProductController implementation.
+ * @param req - Function input.
+ * @param res - Function input.
+ * @param next - Function input.
+ */
+export async function deleteProductController(
   req: Request,
   res: Response,
   next: NextFunction,

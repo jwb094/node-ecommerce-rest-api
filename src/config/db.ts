@@ -14,6 +14,8 @@ export const pool = new Pool({
 });
 
 // Test the PostgreSQL database connection.
+/** connectDatabase implementation.
+ */
 export async function connectDatabase(): Promise<void> {
   try {
     const result = await pool.query("SELECT NOW()");
