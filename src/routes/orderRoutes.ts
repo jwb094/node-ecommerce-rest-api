@@ -8,10 +8,12 @@ import {
   fetchOrder,
   fetchOrderHistory,
   fetchOrderItems,
-  updateOrder
+  updateOrder,
+  updateOrderPaymentStatusController,
 } from "../controllers/orders.js";
 import { authorizeRole } from "../middleware/authorizeRole.js";
 import { validateGetOrder } from "../validators/validategetOrder.js";
+import { updatePaymentStatusValidator } from "../validators/updatePaymentStatusValidator.js";
 
 const router = Router();
 
@@ -43,6 +45,14 @@ router.patch(
   authorizeRole("admin"),
   updateOrderValidator,
   updateOrder,
+);
+
+router.patch(
+  "/:id/payment-status",
+  authenticateToken,
+  authorizeRole("admin"),
+  updatePaymentStatusValidator,
+  updateOrderPaymentStatusController,
 );
 
 // cancel order

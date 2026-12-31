@@ -1,3 +1,4 @@
+import type { PoolClient } from "pg";
 import { pool } from "../config/db.js";
 import {
   createOrder,
@@ -7,6 +8,7 @@ import {
   getOrderItemsByOrderId,
   getOrdersByUserId,
   getOrdersCount,
+  updateOrderPaymentStatus,
   updateOrderStatus,
 } from "../models/orderModel.js";
 import {
@@ -160,18 +162,17 @@ export async function getOrderItemsForUser(
 export async function getOrders(
   limit: number,
   page: number,
-  status?:string
-): Promise< {
+  status?: string,
+): Promise<{
   orders: Order[];
   totalOrders: number;
   totalPages: number;
   currentPage: number;
   limit: number;
-
 }> {
   const offset = (page - 1) * limit;
 
-  const orders = await getAllOrders(limit, offset,status);
+  const orders = await getAllOrders(limit, offset, status);
 
   const totalOrders = await getOrdersCount(status);
 
@@ -182,7 +183,7 @@ export async function getOrders(
     totalOrders,
     totalPages,
     currentPage: page,
-    limit
+    limit,
   };
 }
 
@@ -211,6 +212,42 @@ export async function changeOrderStatus(
   }
 
   return orderUpdated;
+}
+
+export async function changeOrderPaymentStatus(
+  orderId: string,
+  paymentStatus: Order["payment_status"],
+  client?: PoolClient,
+): Promise<Order> {
+  
+  const allowedTransitions: Record<
+    Order["payment_status"],
+    Order["payment_status"][]
+  > = {
+    pending: ["paid", "failed"],
+    failed: ["pending", "paid"],
+    paid: ["refunded"],
+    refunded: [],
+  };
+  const order = await getOrderById(orderId, client, false);
+
+  if (!order) {
+    throw new AppError("Order not found", 409);
+  }
+
+  if (!allowedTransitions[order.payment_status].includes(paymentStatus)) {
+    throw new AppError("Invalid payment status transition", 409);
+  }
+
+  const updatedOrder = await updateOrderPaymentStatus(
+    orderId,
+    paymentStatus,
+    client,
+  );
+  if (!updatedOrder) {
+    throw new AppError("Order payment status update unsuccessful", 404);
+  }
+  return updatedOrder;
 }
 
 export async function cancelOrder(

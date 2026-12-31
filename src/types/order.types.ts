@@ -35,3 +35,10 @@ export const ORDER_STATUSES = new Set<string>([
   "delivered",
   "cancelled",
 ] satisfies Order["status"][]);
+
+export const PAYMENT_STATUSES = new Set<string>([
+  "pending",
+  "paid",
+  "failed",
+  "refunded",
+] satisfies Order["payment_status"][]);

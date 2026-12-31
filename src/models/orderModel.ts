@@ -125,6 +125,7 @@ export async function updateOrderStatus(
   return result.rows[0];
 }
 
+
 export async function updateOrderPaymentStatus(
   orderId: string,
   paymentStatus: Order["payment_status"],

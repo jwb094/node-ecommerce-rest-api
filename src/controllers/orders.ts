@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import {
   cancelOrder,
+  changeOrderPaymentStatus,
   changeOrderStatus,
   checkoutCart,
   getOrderByIdForUser,
@@ -207,6 +208,38 @@ export async function fetchAllOrders(
       totalPages: orders.totalPages,
       hasNextPage: orders.currentPage < orders.totalPages,
       hasPreviousPage: orders.currentPage > 1,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function updateOrderPaymentStatusController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    if (!req.user) {
+      throw new AppError("Authentication is required", 401);
+    }
+
+       if (req.user.role !== "admin") {
+      throw new AppError(
+        "You do not have permission to access these orders",
+        403,
+      );
+    }
+
+    const orderId = String(req.params.id);
+    const paymentStatus = req.body.payment_status;
+
+    const updatedOrder = await changeOrderPaymentStatus(orderId, paymentStatus);
+
+    return res.status(200).json({
+      success: true,
+      data: updatedOrder,
+      message: "order payment status updated",
     });
   } catch (error) {
     next(error);
