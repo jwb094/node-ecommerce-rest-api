@@ -22,3 +22,8 @@ export interface OrderItem {
   quantity: number;
   created_at: Date;
 }
+
+
+export type OrderCount ={
+  count:String
+}
