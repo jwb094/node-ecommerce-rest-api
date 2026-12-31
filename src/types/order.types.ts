@@ -27,3 +27,11 @@ export interface OrderItem {
 export type OrderCount ={
   count:String
 }
+
+export const ORDER_STATUSES = new Set<string>([
+  "pending",
+  "processing",
+  "shipped",
+  "delivered",
+  "cancelled",
+] satisfies Order["status"][]);

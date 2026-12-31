@@ -1,14 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
-import type { Order } from "../types/order.types.js";
+import { ORDER_STATUSES } from "../types/order.types.js";
 import { AppError } from "../utils/AppError.js";
-
-const ORDER_STATUSES = new Set<string>([
-  "pending",
-  "processing",
-  "shipped",
-  "delivered",
-  "cancelled",
-] satisfies Order["status"][]);
 
 export function updateOrderValidator(
   req: Request,
