@@ -160,6 +160,7 @@ export async function getOrderItemsForUser(
 export async function getOrders(
   limit: number,
   page: number,
+  status?:string
 ): Promise< {
   orders: Order[];
   totalOrders: number;
@@ -170,9 +171,9 @@ export async function getOrders(
 }> {
   const offset = (page - 1) * limit;
 
-  const orders = await getAllOrders(limit, offset);
+  const orders = await getAllOrders(limit, offset,status);
 
-  const totalOrders = await getOrdersCount();
+  const totalOrders = await getOrdersCount(status);
 
   const totalPages = Math.ceil(totalOrders / limit);
 
