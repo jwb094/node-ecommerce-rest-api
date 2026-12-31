@@ -6,6 +6,7 @@ import {
   getOrderById,
   getOrderItemsByOrderId,
   getOrdersByUserId,
+  getOrdersCount,
   updateOrderStatus,
 } from "../models/orderModel.js";
 import {
@@ -156,11 +157,32 @@ export async function getOrderItemsForUser(
   return items;
 }
 
-export async function getOrders(): Promise<Order[]> {
+export async function getOrders(
+  limit: number,
+  page: number,
+): Promise< {
+  orders: Order[];
+  totalOrders: number;
+  totalPages: number;
+  currentPage: number;
+  limit: number;
 
-  const orders = await getAllOrders();
+}> {
+  const offset = (page - 1) * limit;
 
-  return orders;
+  const orders = await getAllOrders(limit, offset);
+
+  const totalOrders = await getOrdersCount();
+
+  const totalPages = Math.ceil(totalOrders / limit);
+
+  return {
+    orders,
+    totalOrders,
+    totalPages,
+    currentPage: page,
+    limit
+  };
 }
 
 export async function changeOrderStatus(
