@@ -35,26 +35,41 @@ export async function registerUser(
  * @returns A promise that resolves to the authenticated public user and JWT.
  */
 export async function loginUser(
+  // Receive the email address submitted by the login request.
   email: string,
+  // Receive the plain-text password submitted by the login request.
   password: string,
+  // Promise to return both the public user profile and generated JWT.
 ): Promise<{ user: User; token: string }> {
+  // Query the database for a user with the submitted email address.
   const user = await findUserByEmail(email);
 
+  // Check whether no matching user account was found.
   if (!user) {
+    // Return a generic authentication error to avoid revealing whether the email exists.
     throw new AppError("Invalid email or password.", 401);
   }
 
+  // Compare the submitted password with the user's stored bcrypt password hash.
   const passwordMatches = await comparePassword(password, user.password_hash);
 
+  // Check whether the submitted password did not match the stored hash.
   if (!passwordMatches) {
+    // Return the same generic authentication error used for an unknown email.
     throw new AppError("Invalid email or password.", 401);
   }
 
-  const { 
-    password_hash, 
-    ...publicUser } = user;
+  // Remove the password hash from the user object before it is sent to the client.
+  const {
+    // Omit this sensitive field from the public user object.
+    password_hash,
+    // Collect every remaining public user property into a separate object.
+    ...publicUser
+  } = user;
+  // Generate a signed JWT containing the authenticated user's information.
   const token =  generateToken(user);
 
+  // Return the public user profile together with the JWT.
   return { user: publicUser, token };
 }
 
